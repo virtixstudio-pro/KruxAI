@@ -366,3 +366,21 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 5. [ ] Aperçu : un script placé dans le head qui cherche un élément du body peut planter (à décaler après le chargement si besoin) ; l'aperçu bloque tout réseau (CDN, polices).
 6. [ ] Écran de stockage dans les quotas, sauvegarde en ligne (D1), Krux Code (compiler un projet importé, Réessayer, tableaux), proxy Cloudflare.
 - Rien n'est compilé en local : à vérifier par la CI puis sur téléphone.
+
+## Journal du 28/11/2026 (suite)
+
+### Patchs prêts, à appliquer dans cet ordre (pas confirmés poussés)
+6. `studio-messages` : messages du Studio modernisés (pastille agent, bulles asymétriques, blocs de code, pastille de test réel, indicateur d'écriture).
+7. `studio-pro` (après 6) : consignes professionnelles pour le développeur et le designer du Studio.
+8. `pro-chat-code` : exigence d'interface pro dans le prompt du chat (point 6) et de Krux Code (nouveaux fichiers).
+9. `fonctionnel` (après 6, 7, 8) : apps « fonctionnelles à fond » (Studio, chat point 5b, brief des apps Android).
+
+### Krux Code : devenir un vrai agent de code (demande du propriétaire, dans l'ordre)
+1. [ ] Boucle d'agent avec outils, une action par tour, résultat renvoyé à l'IA : LIRE chemin (extraits par lignes), LISTER dossier, CHERCHER motif (dans tout le projet), puis les outils existants (blocs CHERCHER/REMPLACER, FICHIER, OUVRIR/CLIQUER/TAPER/DEFILER).
+2. [ ] Plan visible : liste de tâches cochées au fil du travail, étape en cours affichée.
+3. [ ] Multi-fichiers : modifier plusieurs fichiers dans une même demande, avec diff par fichier, Accepter / Refuser par fichier, annulation de toute la demande.
+4. [ ] Compiler sans IA : circuit GithubClient (createRepo, putFile base64, dispatch, waitRun, downloadApk), lecture du log d'échec, correction automatique limitée à 2 essais.
+5. [ ] Mémoire de projet : fichier KRUX.md par projet (conventions, décisions, à faire), relu au début de chaque session.
+6. [ ] Git : cloner un dépôt, voir l'état, committer et pousser (jeton GitHub, jamais en clair dans l'APK).
+7. [ ] Économie de quota : jamais de gros fichiers envoyés en entier, extraits utiles seulement, résumé des anciens tours.
+- Principes : parle peu, code plus ; rien n'est supprimé ni déplacé sans accord ; honnêteté sur ce qui est testé ou non.
