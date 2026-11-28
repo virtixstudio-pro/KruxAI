@@ -101,7 +101,8 @@ public final class PreviewHtml {
         s = CSS_URL.matcher(s).replaceAll("none");
         s = SCRIPT_URL.matcher(s).replaceAll("");
         s = EXPRESSION.matcher(s).replaceAll("(");
-        if (s.replaceAll("@@KRUXJS\\d+@@", "").replaceAll("<[^>]*>", "").trim().isEmpty()) return "";
+        // Une page rendue par JavaScript (<div id="root"></div> + script) n'a pas de texte : on la garde si un script est conservé.
+        if (kept.isEmpty() && s.replaceAll("<[^>]*>", "").trim().isEmpty()) return "";
         for (int i = 0; i < kept.size(); i++) s = s.replace("@@KRUXJS" + i + "@@", "<script>" + kept.get(i) + "</script>");
 
         return "<!doctype html><html><head><meta charset=\"utf-8\">"
