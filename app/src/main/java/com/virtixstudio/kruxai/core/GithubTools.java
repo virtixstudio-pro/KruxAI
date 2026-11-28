@@ -159,12 +159,13 @@ public final class GithubTools {
     }
 
     /** Crée un dépôt privé vide (README initial) puis le clone. */
-    public File create(String name, File root) throws IOException {
+    public File create(String name, File root) throws IOException { try {
         if (!name.matches("[A-Za-z0-9_.-]{1,60}")) throw new IOException("nom de dépôt : lettres, chiffres, - _ . seulement");
         JSONObject me = api("GET", "/user", null);
         api("POST", "/user/repos", new JSONObject().put("name", name).put("private", true).put("auto_init", true));
         try { Thread.sleep(2500); } catch (InterruptedException ignored) { }
         return clone(me.optString("login") + "/" + name, root);
+    } catch (org.json.JSONException e) { throw new IOException("json: " + e.getMessage()); }
     }
 
     /** Fichiers modifiés depuis le clone ou le dernier push (sans réseau). */
@@ -180,7 +181,7 @@ public final class GithubTools {
     }
 
     /** Un seul commit avec tous les changements, poussé sur la branche. */
-    public String push(File project, String message) throws IOException {
+    public String push(File project, String message) throws IOException { try {
         JSONObject rem = readRemote(project);
         String repo = rem.getString("repo"), branch = rem.optString("branch", "main");
         Diff d = diff(project, rem);
@@ -207,6 +208,7 @@ public final class GithubTools {
         writeRemote(project, repo, branch, scan(project));
         return "envoyé sur " + repo + " (" + branch + ") : commit " + commit.substring(0, 7) + ", "
                 + d.added.size() + " nouveau(x), " + d.changed.size() + " modifié(s), " + d.deleted.size() + " supprimé(s)";
+    } catch (org.json.JSONException e) { throw new IOException("json: " + e.getMessage()); }
     }
 
     // ------------------------------------------------------------------ état local
@@ -276,9 +278,10 @@ public final class GithubTools {
         catch (Exception e) { throw new IOException("fichier " + REMOTE_FILE + " illisible"); }
     }
 
-    private static void writeRemote(File project, String repo, String branch, TreeMap<String, String> files) throws IOException {
+    private static void writeRemote(File project, String repo, String branch, TreeMap<String, String> files) throws IOException { try {
         JSONObject o = new JSONObject().put("repo", repo).put("branch", branch).put("files", new JSONObject(files));
         Files.write(new File(project, REMOTE_FILE).toPath(), o.toString().getBytes(StandardCharsets.UTF_8));
+    } catch (org.json.JSONException e) { throw new IOException("json: " + e.getMessage()); }
     }
 
     /** Décompresse le zip d'un dépôt GitHub en retirant son dossier racine. Protégé contre « ../ » et les zip bombes. */
