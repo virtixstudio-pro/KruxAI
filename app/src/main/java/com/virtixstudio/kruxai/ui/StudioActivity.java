@@ -391,23 +391,45 @@ public class StudioActivity extends AppCompatActivity {
     private void addBubble(Msg m) {
         if (emptyView != null) { msgBox.removeView(emptyView); emptyView = null; }
         boolean user = m.who.equals("user");
+        boolean isTest = !m.test.isEmpty();
         LinearLayout wrap = vbox();
         wrap.setGravity(user ? Gravity.END : Gravity.START);
-        int maxW = getResources().getDisplayMetrics().widthPixels * 85 / 100;
+        int maxW = getResources().getDisplayMetrics().widthPixels * 84 / 100;
 
+        // En-tête : pastille ronde avec l'initiale de l'agent + son nom (messages de l'équipe seulement).
         if (!user) {
-            boolean isTest = !m.test.isEmpty();
-            TextView who = label(isTest ? "Test réel" : m.who, 12, true, "accent");
-            if (isTest) who.setTextColor(Color.parseColor(m.ok ? "#34D399" : "#F87171"));
-            who.setPadding(dp(4), dp(8), 0, dp(2));
-            wrap.addView(who);
+            int statusColor = isTest ? Color.parseColor(m.ok ? "#34D399" : "#F87171") : KruxTheme.get(this, "accent");
+            LinearLayout head = new LinearLayout(this);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            String name = isTest ? "Test réel" : m.who;
+            TextView av = label(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(), 12, true, "buttontext");
+            av.setGravity(Gravity.CENTER);
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(statusColor);
+            av.setBackground(circle);
+            head.addView(av, new LinearLayout.LayoutParams(dp(24), dp(24)));
+            TextView who = label(isTest ? (m.ok ? "Test réel : réussi" : "Test réel : échec") : name, 12, true, "text2");
+            who.setPadding(dp(8), 0, 0, 0);
+            head.addView(who);
+            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(WRAP, WRAP);
+            hp.setMargins(0, dp(10), 0, dp(4));
+            wrap.addView(head, hp);
         }
-        TextView b = label(m.test.isEmpty() ? m.text : m.test, 15, false, "text");
-        b.setTextIsSelectable(true);
-        b.setMaxWidth(maxW);
-        b.setPadding(dp(14), dp(10), dp(14), dp(10));
-        b.setBackground(box(KruxTheme.get(this, user ? "bubble_user" : "bubble_ai"), 16));
-        wrap.addView(b);
+
+        // Bulle : coins asymétriques (le coin côté auteur est presque droit), texte et blocs de code séparés.
+        LinearLayout bubble = vbox();
+        bubble.setPadding(dp(14), dp(10), dp(14), dp(10));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(KruxTheme.get(this, user ? "bubble_user" : "bubble_ai"));
+        float big = dp(18), small = dp(5);
+        bg.setCornerRadii(user ? new float[]{big, big, big, big, small, small, big, big}
+                               : new float[]{small, small, big, big, big, big, big, big});
+        if (isTest) bg.setStroke(dp(1), Color.parseColor(m.ok ? "#5534D399" : "#55F87171"));
+        bubble.setBackground(bg);
+        fillBody(bubble, m.test.isEmpty() ? m.text : m.test, maxW - dp(28));
+        wrap.addView(bubble, new LinearLayout.LayoutParams(WRAP, WRAP));
 
         if (!m.html.isEmpty()) {
             LinearLayout actions = new LinearLayout(this);
@@ -422,19 +444,66 @@ public class StudioActivity extends AppCompatActivity {
                 i.putExtra(Intent.EXTRA_TEXT, code);
                 startActivity(Intent.createChooser(i, "Partager le code"));
             });
-            actions.addView(open, margin(0, 6, 8, 0));
-            actions.addView(share, margin(0, 6, 0, 0));
+            actions.addView(open, margin(0, 8, 8, 0));
+            actions.addView(share, margin(0, 8, 0, 0));
             wrap.addView(actions);
         }
-        msgBox.addView(wrap, new LinearLayout.LayoutParams(MATCH, WRAP));
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(MATCH, WRAP);
+        wp.setMargins(0, 0, 0, dp(6));
+        msgBox.addView(wrap, wp);
         scrollDown();
+    }
+
+    /** Remplit la bulle : texte normal, et blocs ``` affichés en police fixe sur fond sombre, défilables. */
+    private void fillBody(LinearLayout bubble, String text, int maxW) {
+        String[] parts = text.split("```", -1);
+        for (int i = 0; i < parts.length; i++) {
+            boolean code = i % 2 == 1; // un bloc non refermé (écriture en cours) reste du code
+            String seg = parts[i];
+            if (code) {
+                int nl = seg.indexOf('\n');
+                if (nl >= 0 && nl < 16 && !seg.substring(0, nl).contains(" ")) seg = seg.substring(nl + 1);
+                seg = seg.replaceAll("\\s+$", "");
+                TextView c = new TextView(this);
+                c.setText(seg);
+                c.setTypeface(Typeface.MONOSPACE);
+                c.setTextSize(12);
+                c.setTextColor(Color.parseColor("#E6E6F0"));
+                c.setTextIsSelectable(true);
+                c.setPadding(dp(12), dp(10), dp(12), dp(10));
+                GradientDrawable cb = box(Color.parseColor("#15161F"), 10);
+                android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+                hs.setBackground(cb);
+                hs.setHorizontalScrollBarEnabled(false);
+                hs.addView(c);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);
+                lp.setMargins(0, dp(6), 0, dp(6));
+                bubble.addView(hs, lp);
+            } else {
+                seg = seg.trim();
+                if (seg.isEmpty()) continue;
+                TextView t = label(seg, 15, false, "text");
+                t.setTextIsSelectable(true);
+                t.setLineSpacing(0, 1.12f);
+                t.setMaxWidth(maxW);
+                bubble.addView(t);
+            }
+        }
+        if (bubble.getChildCount() == 0) {
+            TextView t = label(text, 15, false, "text");
+            bubble.addView(t);
+        }
     }
 
     private void showTyping(String text) {
         clearTyping();
         typing = label(text, 13, false, "text2");
-        typing.setPadding(dp(4), dp(10), 0, 0);
-        msgBox.addView(typing);
+        typing.setTypeface(typing.getTypeface(), Typeface.ITALIC);
+        typing.setPadding(dp(14), dp(8), dp(14), dp(8));
+        typing.setBackground(box(KruxTheme.get(this, "input"), 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(WRAP, WRAP);
+        lp.setMargins(0, dp(8), 0, 0);
+        msgBox.addView(typing, lp);
         scrollDown();
     }
 
