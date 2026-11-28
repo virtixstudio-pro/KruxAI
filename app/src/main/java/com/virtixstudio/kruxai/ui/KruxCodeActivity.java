@@ -67,6 +67,7 @@ public class KruxCodeActivity extends AppCompatActivity {
           + "Pour un NOUVEAU FICHIER, tu réponds par le fichier COMPLET dans un seul bloc de code entre ``` et ```. "
           + "Aucune phrase avant ni après le bloc. Ne change que ce qui est demandé : garde le style, l'indentation, les noms et les commentaires existants. "
           + "Ne raccourcis jamais le fichier, n'écris jamais « le reste est inchangé ». "
+          + "Pour un NOUVEAU FICHIER d'interface (HTML, CSS, JS, écran Android), vise un niveau professionnel et publiable : fichier complet et cohérent, vraies données plausibles (jamais de lorem ipsum), variables CSS ou ressources de couleurs, espacement régulier, vraie hiérarchie de texte, cibles tactiles de 44px, thème sombre, icônes SVG (pas d'emoji), états vides et erreurs gérés, aucun TODO. "
           + "Si la demande est impossible ou trop floue, réponds seulement par une ligne qui commence par IMPOSSIBLE: et la raison en une phrase. "
           + "Si on te demande un NOUVEAU FICHIER, écris d'abord une ligne FICHIER: nom.extension, puis le bloc de code. "
           + "Tu peux aussi consulter le web : écris SEULEMENT une ligne OUVRIR: https://adresse (la page s'ouvre et tu en reçois le texte) "
