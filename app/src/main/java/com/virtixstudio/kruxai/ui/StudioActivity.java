@@ -566,10 +566,24 @@ public class StudioActivity extends AppCompatActivity {
             .append(" » (").append(kindOf(cur.kind).label).append("). Ton rôle : ").append(agent[1]).append(". ");
         if (!cur.goal.isEmpty()) sys.append("Projet : ").append(cur.goal).append(". ");
         sys.append("Réponds en français, de façon courte et concrète. Appuie-toi sur le travail de tes collègues sans le répéter. ");
+        if (!builder && realMode && agent[0].toLowerCase().contains("design")) {
+            sys.append("Donne une direction précise que le développeur appliquera : palette avec codes hex (fond, surface, texte, accent), "
+                + "typographie, forme des composants, liste des écrans et de leur contenu réel. ");
+        }
         if (builder) {
             sys.append("Tu écris UNE application complète dans un seul fichier index.html (HTML, CSS et JavaScript dans le même fichier, "
-                + "aucune bibliothèque ni requête réseau), pensée pour un écran de téléphone. "
+                + "aucune bibliothèque, aucune police ni image externe, aucune requête réseau), pensée pour un écran de téléphone. "
                 + "Réponds par une phrase courte, puis UN SEUL bloc de code ```html. ");
+            sys.append("NIVEAU ATTENDU : une app professionnelle, soignée, de qualité publiable, jamais une maquette ni un exemple minimal. "
+                + "CONTENU : de vraies données plausibles (jamais de lorem ipsum ni de texte à remplacer), au moins 3 sections ou écrans "
+                + "reliés par une barre de navigation en bas, des états vides utiles, et chaque bouton doit fonctionner. "
+                + "DESIGN : variables CSS (--bg, --surface, --text, --accent) avec une palette cohérente et originale (pas le violet par défaut), "
+                + "échelle d'espacement de 8px, un seul rayon d'angle cohérent, typographie system-ui avec une vraie hiérarchie (titres, texte, légendes), "
+                + "ombres douces ou filets fins, transitions de 150 à 200 ms, retour visuel au toucher (:active), cibles tactiles d'au moins 44px, "
+                + "env(safe-area-inset-*) pour les bords, thème sombre via prefers-color-scheme, contraste lisible. "
+                + "ICÔNES : SVG en ligne, jamais d'emoji comme icônes. "
+                + "CODE : HTML sémantique, un objet d'état unique, rendu par fonctions, données gardées avec localStorage dans un try/catch, "
+                + "aucune erreur dans la console, aucun TODO. Si un collègue a donné une direction (palette, style, écrans), applique-la fidèlement. ");
             if (cur.kind.equals("musique")) {
                 sys.append("L'app produit du vrai son avec l'API Web Audio : crée l'AudioContext au premier toucher, "
                     + "mets des boutons bien visibles et n'utilise aucun fichier audio externe. ");
