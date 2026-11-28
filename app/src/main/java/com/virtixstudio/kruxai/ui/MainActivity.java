@@ -2231,9 +2231,8 @@ private final ActivityResultLauncher<String[]> filePicker =
             bar.setProgress(used);
             bar.setProgressTintList(android.content.res.ColorStateList.valueOf(KruxTheme.get(this, "accent")));
             bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(KruxTheme.get(this, "bg")));
-            detail.setText(used + " / " + max + " utilisées · "
-                    + (left > 0 ? left + (left > 1 ? " restantes" : " restante") : "limite atteinte, retour la semaine prochaine")
-                    + "\nSeules les applications qui compilent sont comptées.");
+            detail.setText(left > 0 ? used + " / " + max + " · " + left + (left > 1 ? " restantes" : " restante")
+                    : used + " / " + max + " · limite atteinte");
         } catch (Exception ignored) { }
     }
 

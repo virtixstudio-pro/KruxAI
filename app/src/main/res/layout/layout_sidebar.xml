@@ -60,6 +60,53 @@
         android:textStyle="bold" />
 
 
+    <!-- QUOTA : carte compacte, juste sous Nouveau chat -->
+
+    <LinearLayout android:tag="krux:input"
+        android:id="@+id/quotaCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_rounded_input"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView android:tag="krux:text"
+                android:id="@+id/tvQuotaTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Apps cette semaine"
+                android:textColor="#FAF7FF"
+                android:textSize="11sp" />
+
+            <TextView android:tag="krux:text2"
+                android:id="@+id/tvQuotaDetail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#B9AFCB"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <ProgressBar android:tag="krux:accent"
+            android:id="@+id/quotaBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progress="0" />
+
+    </LinearLayout>
+
     <!-- NAVIGATION : une liste simple, une icône différente par entrée -->
 
     <LinearLayout
@@ -174,45 +221,6 @@
 
     </LinearLayout>
 
-    <!-- QUOTA : inchangé, placé sous la navigation -->
-
-    <LinearLayout android:tag="krux:input"
-        android:id="@+id/quotaCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_rounded_input"
-        android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp">
-
-        <TextView android:tag="krux:text"
-            android:id="@+id/tvQuotaTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Créations d'apps cette semaine"
-            android:textColor="#FAF7FF"
-            android:textSize="12sp" />
-
-        <ProgressBar android:tag="krux:accent"
-            android:id="@+id/quotaBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginTop="5dp"
-            android:max="100"
-            android:progress="0" />
-
-        <TextView android:tag="krux:text2"
-            android:id="@+id/tvQuotaDetail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text=""
-            android:textColor="#B9AFCB"
-            android:textSize="10sp" />
-
-    </LinearLayout>
 
     <View
         android:layout_width="match_parent"
