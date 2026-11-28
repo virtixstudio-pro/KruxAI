@@ -376,7 +376,7 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 9. `fonctionnel` (après 6, 7, 8) : apps « fonctionnelles à fond » (Studio, chat point 5b, brief des apps Android).
 
 ### Krux Code : devenir un vrai agent de code (demande du propriétaire, dans l'ordre)
-1. [ ] Boucle d'agent avec outils, une action par tour, résultat renvoyé à l'IA : LIRE chemin (extraits par lignes), LISTER dossier, CHERCHER motif (dans tout le projet), puis les outils existants (blocs CHERCHER/REMPLACER, FICHIER, OUVRIR/CLIQUER/TAPER/DEFILER).
+1. [x] (patch agent-outils, à tester sur téléphone) Boucle d'agent avec outils, une action par tour, résultat renvoyé à l'IA : LIRE chemin (extraits par lignes), LISTER dossier, CHERCHER motif (dans tout le projet), puis les outils existants (blocs CHERCHER/REMPLACER, FICHIER, OUVRIR/CLIQUER/TAPER/DEFILER).
 2. [ ] Plan visible : liste de tâches cochées au fil du travail, étape en cours affichée.
 3. [ ] Multi-fichiers : modifier plusieurs fichiers dans une même demande, avec diff par fichier, Accepter / Refuser par fichier, annulation de toute la demande.
 4. [ ] Compiler sans IA : circuit GithubClient (createRepo, putFile base64, dispatch, waitRun, downloadApk), lecture du log d'échec, correction automatique limitée à 2 essais.
@@ -384,3 +384,21 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 6. [ ] Git : cloner un dépôt, voir l'état, committer et pousser (jeton GitHub, jamais en clair dans l'APK).
 7. [ ] Économie de quota : jamais de gros fichiers envoyés en entier, extraits utiles seulement, résumé des anciens tours.
 - Principes : parle peu, code plus ; rien n'est supprimé ni déplacé sans accord ; honnêteté sur ce qui est testé ou non.
+
+## Journal du 28/11/2026 (agent)
+
+### Krux Code : boucle d'agent avec outils (patch `agent-outils`, pas compilé en local)
+- **Boucle** : dans un projet ouvert (ou cloné), Krux enchaîne jusqu'à 20 actions, une par tour, le résultat revient à l'IA (`KruxCodeActivity.agentStep`, `runCodeTool`). Réponse finale en texte : jamais écrite comme fichier.
+- **Outils** (`core/CodeTools.java`, Java pur, enfermé dans le dossier du projet) : `LIRE chemin[:début-fin]`, `LISTER`, `CHERCHER motif[ | dossier]`, `ECRIRE` (contenu puis ligne `FIN`), `PATCH` (blocs CHERCHER / REMPLACER, tout ou rien), `SUPPRIMER`.
+- **Terminal** (sans vrai shell, donc sans danger) : `pwd ls cat head tail grep find wc tree mkdir touch mv cp rm echo` (`>` et `>>` pour echo). Autre commande : refusée.
+- **GitHub** (`core/GithubTools.java`) : `GITHUB: repos | clone proprietaire/depot | create nom | status | push message | deconnecter`. Push = un seul commit via l'API Git Data (60 fichiers maximum par envoi). État distant dans `.krux-remote.json` (masqué pour l'agent). Jeton personnel saisi une fois, gardé dans `noBackupFilesDir/gh_token` (hors sauvegarde Google, jamais envoyé à l'IA). Le jeton du builder (`krux_builder.json`) n'est PAS utilisé.
+- **Sécurité** : confirmation avant `SUPPRIMER`, `rm`, `GITHUB push` et `GITHUB create`. Bouton « Annuler toute la demande » (`core/ProjectSnapshot.java`, photo du projet avant la première écriture, 12 Mo maximum).
+- **Testé hors téléphone** : `CodeTools` 23 vérifications, `GithubTools` 19 (faux GitHub : clone, statut, push, zip-slip), `ProjectSnapshot` 8, compilés avec javac. **Non testé** : l'écran (`KruxCodeActivity`, syntaxe seule vérifiée), le vrai GitHub, tout ce qui se passe sur téléphone.
+- **Limites connues** : un fichier contenant une ligne `FIN` seule coupe un `ECRIRE` ; le push repart du dernier commit distant (pas de fusion) ; les droits d'exécution des fichiers ne sont pas conservés ; pas de plan visible ni de diff par fichier pour les écritures de l'agent (annulation globale seulement).
+
+### Reste à faire pour Krux Code (dans l'ordre)
+1. [ ] Plan visible : liste de tâches cochées au fil du travail.
+2. [ ] Diff par fichier avec Accepter / Refuser pour les écritures de l'agent.
+3. [ ] Compiler sans IA (GithubClient + Actions) et lecture du log d'échec, 2 essais de correction.
+4. [ ] Mémoire de projet `KRUX.md`, résumé des anciens tours (quota).
+5. [ ] Création de comptes sur des sites par le navigateur de Krux (règles à définir : jamais de mot de passe saisi par l'IA).
