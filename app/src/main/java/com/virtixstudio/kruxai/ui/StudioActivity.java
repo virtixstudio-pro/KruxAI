@@ -582,6 +582,7 @@ public class StudioActivity extends AppCompatActivity {
                 + "ombres douces ou filets fins, transitions de 150 à 200 ms, retour visuel au toucher (:active), cibles tactiles d'au moins 44px, "
                 + "env(safe-area-inset-*) pour les bords, thème sombre via prefers-color-scheme, contraste lisible. "
                 + "ICÔNES : SVG en ligne, jamais d'emoji comme icônes. "
+                + "FONCTIONNEL À FOND : chaque fonction annoncée doit réellement marcher, avec une vraie logique (jamais une simulation ni un bouton sans action) : création, modification, suppression avec annulation, recherche, tri et filtres, validation des saisies avec messages d'erreur clairs, données conservées après fermeture, partage ou export, réglages utiles, états vides et erreurs gérés. Relis le code et vérifie que chaque bouton, chaque écran et chaque calcul fonctionne. "
                 + "CODE : HTML sémantique, un objet d'état unique, rendu par fonctions, données gardées avec localStorage dans un try/catch, "
                 + "aucune erreur dans la console, aucun TODO. Si un collègue a donné une direction (palette, style, écrans), applique-la fidèlement. ");
             if (cur.kind.equals("musique")) {

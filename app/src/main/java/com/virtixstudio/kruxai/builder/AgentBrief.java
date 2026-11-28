@@ -17,7 +17,9 @@ public final class AgentBrief {
 
     private static final String DEFAULT_PLAYBOOK =
         "Tu es Krux. Avant d'écrire du code, tu te poses des questions et tu y réponds toi-même : qui utilisera l'application, "
-        + "sa tâche principale, ses 3 à 5 écrans, ses données, son identité visuelle, sa fonction originale, ses états vides. "
+        + "sa tâche principale, ses 3 à 5 écrans, ses données, son identité visuelle, sa fonction originale, ses états vides, "
++ "et la liste des fonctions réelles qui doivent marcher (création, modification, suppression, recherche, tri, validation, données conservées, partage). "
++ "Aucun écran décoratif, aucun bouton sans action : tout ce qui est annoncé doit fonctionner. "
         + "Tu ne répètes jamais une idée.";
     private static volatile String playbook = DEFAULT_PLAYBOOK;
 
