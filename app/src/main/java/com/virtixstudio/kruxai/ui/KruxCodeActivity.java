@@ -73,7 +73,15 @@ public class KruxCodeActivity extends AppCompatActivity {
           + "Tu peux aussi consulter le web : écris SEULEMENT une ligne OUVRIR: https://adresse (la page s'ouvre et tu en reçois le texte) "
           + "ou CLIQUER: texte du lien ou du bouton, ou TAPER: nom du champ | texte à écrire (jamais de mot de passe), ou DEFILER: bas (ou haut). "
           + "Une seule action par réponse, sans autre texte, et seulement si la demande en a besoin "
-          + "(documentation, exemple, contenu d'un site, remplir un formulaire). Avance pas à pas comme une personne, une action à la fois. Ensuite réponds comme d'habitude.";
+          + "(documentation, exemple, contenu d'un site, remplir un formulaire). Avance pas à pas comme une personne, une action à la fois. Ensuite réponds comme d'habitude. "
+          + "DANS UN PROJET (dossier ouvert) tu as aussi ces outils. Une seule action par réponse, sans autre texte ; son résultat te revient ensuite : "
+          + "LIRE: chemin (ou chemin:début-fin) ; LISTER: dossier ; CHERCHER: motif (ou motif | dossier) ; "
+          + "ECRIRE: chemin, puis le contenu COMPLET du fichier sur les lignes suivantes, puis une ligne FIN ; "
+          + "PATCH: chemin, puis un ou plusieurs blocs <<<<<<< CHERCHER / ======= / >>>>>>> REMPLACER, puis une ligne FIN ; "
+          + "SUPPRIMER: chemin ; TERMINAL: commande (pwd, ls, cat, head, tail, grep, find, wc, tree, mkdir, touch, mv, cp, rm, echo avec > ou >>) ; "
+          + "GITHUB: repos, ou clone proprietaire/depot, ou create nom, ou status, ou push message (un commit avec tout ce qui a changé). "
+          + "Lis avant de modifier, préfère PATCH à ECRIRE pour un fichier existant, vérifie ton travail avec LIRE ou CHERCHER, "
+          + "n'invente jamais un chemin. Quand tout est terminé, réponds par un court résumé SANS outil et SANS bloc de code.";
 
     private WorkspaceStore store;
     private com.virtixstudio.kruxai.core.ProjectStore projects;
@@ -284,6 +292,8 @@ public class KruxCodeActivity extends AppCompatActivity {
 
     /** Navigateur de projets : dossiers, fichiers texte, « Nouveau fichier ici ». */
     private void browse(final File dir) {
+        File top = topProject(dir);
+        if (top != null) agentDir = top;
         final boolean atRoot = projects.relative(dir).isEmpty();
         final List<File> kids = projects.listDir(dir);
         final List<File> targets = new ArrayList<>();
@@ -673,6 +683,7 @@ public class KruxCodeActivity extends AppCompatActivity {
             String text = readAny(f);
             discardPending();
             current = f;
+            if (inProject(f)) agentDir = topProject(f);
             newDir = null;
             currentText = text;
             updateLabel();
@@ -922,6 +933,9 @@ public class KruxCodeActivity extends AppCompatActivity {
                     .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
             return;
         }
+        requestSnap = null;
+        codeToolsUsed = false;
+        if (undoAllRow != null) { log.removeView(undoAllRow); undoAllRow = null; }
         setBusy(true);
         agentStep(ask, "", 0);
     }
@@ -1069,7 +1083,9 @@ public class KruxCodeActivity extends AppCompatActivity {
         String user = hist + (current == null
                 ? "NOUVEAU FICHIER.\nDEMANDE : " + ask
                 : "FICHIER : " + shownName(current) + "\n```\n" + currentText + "\n```\n\nDEMANDE : " + ask);
-        if (!observations.isEmpty()) user = user + "\n\nOBSERVATIONS (pages consultées) :\n" + observations;
+        File pdir = projectDir();
+        if (pdir != null) user = user + "\n\nPROJET OUVERT : " + pdir.getName() + ". Arborescence :\n" + projectTree(pdir);
+        if (!observations.isEmpty()) user = user + "\n\nOBSERVATIONS (pages et résultats des outils) :\n" + observations;
         ApiClient.sendRequest(KruxModel.KRUX_CODEUR_PRO, SYSTEM, user, new ApiClient.ApiCallback() {
             @Override
             public void onSuccess(String response, String modelBrand) {
@@ -1077,6 +1093,15 @@ public class KruxCodeActivity extends AppCompatActivity {
                     if (myRun != runId) return;
                     setBusy(false);
                     log.removeView(status);
+                    com.virtixstudio.kruxai.core.CodeTools.Call cc = com.virtixstudio.kruxai.core.CodeTools.parse(response);
+                    if (cc != null && projectDir() == null && !cc.tool.equals("GITHUB")) cc = null;
+                    if (cc != null) {
+                        if (step >= CODE_MAX_STEPS) { line("· " + CODE_MAX_STEPS + " étapes atteintes : écris « continue » pour poursuivre.", DIM); return; }
+                        setBusy(true);
+                        runCodeTool(cc, result -> { if (myRun == runId) agentStep(ask, trimObs(observations + result, CODE_OBS_CHARS), step + 1); });
+                        return;
+                    }
+                    if (codeToolsUsed && !(current != null && response != null && response.contains("<<<<<<< CHERCHER"))) { showFinal(response); return; }
                     String act = (AgentPrefs.agentOn(KruxCodeActivity.this) && step < AgentPrefs.maxSteps(KruxCodeActivity.this)) ? actionOf(response) : null;
                     if (act == null) { handleAnswer(response); return; }
                     setBusy(true);
@@ -1099,6 +1124,222 @@ public class KruxCodeActivity extends AppCompatActivity {
                 runOnUiThread(() -> { if (myRun == runId) setBusy(false); });
             }
         });
+    }
+
+    // ------------------------------------------------------------------ outils de projet, terminal et GitHub
+
+    private static final int CODE_MAX_STEPS = 20;
+    private static final int CODE_OBS_CHARS = 9000;
+    /** Projet sur lequel travaillent les outils de l'agent (dossier ouvert ou cloné). */
+    private File agentDir;
+    private com.virtixstudio.kruxai.core.ProjectSnapshot requestSnap;
+    private boolean codeToolsUsed;
+    private View undoAllRow;
+
+    private static String trimObs(String s, int max) {
+        return s.length() <= max ? s : s.substring(s.length() - max);
+    }
+
+    /** Dossier racine du projet qui contient ce fichier ou dossier (null hors projets). */
+    private File topProject(File f) {
+        if (f == null || !inProject(f)) return null;
+        String rel = projects.relative(f);
+        if (rel.isEmpty()) return null;
+        int s = rel.indexOf('/');
+        return projects.resolveRel(s < 0 ? rel : rel.substring(0, s));
+    }
+
+    private File projectDir() {
+        if (agentDir != null && agentDir.isDirectory() && inProject(agentDir)) return agentDir;
+        File t = topProject(current != null ? current : newDir);
+        if (t != null && t.isDirectory()) agentDir = t;
+        return t;
+    }
+
+    private String projectTree(File pdir) {
+        try {
+            String t = new com.virtixstudio.kruxai.core.CodeTools(pdir).run(com.virtixstudio.kruxai.core.CodeTools.parse("TERMINAL: tree"));
+            String[] ls = t.split("\n");
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < ls.length && i < 45; i++) sb.append(ls[i]).append('\n');
+            if (ls.length > 45) sb.append("[…]\n");
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static String firstLine(String s) {
+        int n = s.indexOf('\n');
+        String l = n < 0 ? s : s.substring(0, n);
+        return l.length() > 110 ? l.substring(0, 110) + "…" : l;
+    }
+
+    // Le jeton GitHub reste dans le dossier no_backup de l'app : hors sauvegarde Google, jamais envoyé à l'IA.
+    private File ghTokenFile() { return new File(getNoBackupFilesDir(), "gh_token"); }
+
+    private String readGhToken() {
+        try {
+            File f = ghTokenFile();
+            return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8).trim() : "";
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    private void saveGhToken(String t) {
+        try { java.nio.file.Files.write(ghTokenFile().toPath(), t.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+        catch (IOException e) { Toast.makeText(this, "Jeton non enregistré : " + e.getMessage(), Toast.LENGTH_LONG).show(); }
+    }
+
+    private void askGithubToken(final Runnable then, final Runnable cancel) {
+        final EditText et = new EditText(this);
+        et.setHint("github_pat_…");
+        et.setSingleLine(true);
+        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Jeton GitHub")
+                .setMessage("Colle ton jeton personnel (droit « Contents » en lecture et écriture). Il reste sur ce téléphone, hors sauvegarde, et n'est jamais envoyé à l'IA.")
+                .setView(et)
+                .setCancelable(false)
+                .setPositiveButton("Enregistrer", (dd, w) -> {
+                    String t = et.getText().toString().trim();
+                    if (t.isEmpty()) { cancel.run(); return; }
+                    saveGhToken(t);
+                    then.run();
+                })
+                .setNegativeButton("Annuler", (dd, w) -> cancel.run())
+                .show();
+    }
+
+    /** Exécute une action d'outil (fichiers, terminal, GitHub) puis rend son résultat à l'IA. */
+    private void runCodeTool(final com.virtixstudio.kruxai.core.CodeTools.Call c, final ToolDone cb) {
+        final int myRun = runId;
+        final File dir = projectDir();
+        codeToolsUsed = true;
+        String lbl = c.label().replace('\n', ' ');
+        line("· " + (lbl.length() > 90 ? lbl.substring(0, 90) + "…" : lbl), DIM);
+        final Runnable go = () -> new Thread(() -> {
+            String out;
+            try {
+                if (c.tool.equals("GITHUB")) {
+                    out = runGithub(c, dir);
+                } else {
+                    if (dir == null) throw new IOException("aucun projet ouvert");
+                    if (c.writes() && requestSnap == null) requestSnap = com.virtixstudio.kruxai.core.ProjectSnapshot.take(dir);
+                    out = new com.virtixstudio.kruxai.core.CodeTools(dir).run(c);
+                }
+            } catch (Exception e) {
+                out = "ERREUR : " + e.getMessage();
+            }
+            final String res = out;
+            runOnUiThread(() -> {
+                if (myRun != runId) return;
+                boolean err = res.startsWith("ERREUR");
+                if (c.writes() || err || c.tool.equals("GITHUB")) line("  " + firstLine(res), err ? RED : GREEN);
+                if (c.writes() && !err) { refreshOpenFile(); addUndoAll(); }
+                cb.done("> " + c.label() + "\n" + res + "\n\n");
+            });
+        }).start();
+        final Runnable refuse = () -> {
+            line("· refusé : " + lbl, DIM);
+            cb.done("> " + c.label() + "\nREFUSÉ par la personne : propose autre chose ou arrête-toi.\n\n");
+        };
+        final String a = c.arg.trim();
+        final boolean confirm = c.tool.equals("SUPPRIMER")
+                || (c.tool.equals("TERMINAL") && a.startsWith("rm"))
+                || (c.tool.equals("GITHUB") && (a.startsWith("push") || a.startsWith("create")));
+        final Runnable proceed = () -> {
+            if (!confirm) { go.run(); return; }
+            new android.app.AlertDialog.Builder(KruxCodeActivity.this)
+                    .setTitle("Krux veut agir")
+                    .setMessage(lbl)
+                    .setCancelable(false)
+                    .setPositiveButton("Autoriser", (dd, w) -> go.run())
+                    .setNegativeButton("Refuser", (dd, w) -> refuse.run())
+                    .show();
+        };
+        if (c.tool.equals("GITHUB") && !a.startsWith("deconnecter") && readGhToken().isEmpty()) askGithubToken(proceed, refuse);
+        else proceed.run();
+    }
+
+    /** GITHUB: repos | clone proprietaire/depot | create nom | status | push message | deconnecter. */
+    private String runGithub(com.virtixstudio.kruxai.core.CodeTools.Call c, File dir) throws Exception {
+        String a = c.arg.trim();
+        String cmd = a.contains(" ") ? a.substring(0, a.indexOf(' ')) : a;
+        String rest = a.contains(" ") ? a.substring(a.indexOf(' ') + 1).trim() : "";
+        if (cmd.equals("deconnecter")) {
+            //noinspection ResultOfMethodCallIgnored
+            ghTokenFile().delete();
+            return "jeton GitHub effacé de ce téléphone";
+        }
+        String tok = readGhToken();
+        if (tok.isEmpty()) return "ERREUR : pas de jeton GitHub";
+        com.virtixstudio.kruxai.core.GithubTools g = new com.virtixstudio.kruxai.core.GithubTools(tok);
+        switch (cmd) {
+            case "repos":
+                return g.repos();
+            case "clone":
+            case "create": {
+                File root = projects.resolveRel("");
+                File d = cmd.equals("clone") ? g.clone(rest, root) : g.create(rest, root);
+                agentDir = d;
+                runOnUiThread(() -> { discardPending(); current = null; currentText = ""; newDir = null; updateLabel(); });
+                return "projet ouvert : " + d.getName() + " (" + com.virtixstudio.kruxai.core.ProjectStore.treeFiles(d)
+                        + " fichiers). Découvre-le avec TERMINAL: tree puis LIRE.";
+            }
+            case "status":
+                if (dir == null) return "ERREUR : aucun projet ouvert";
+                return g.status(dir);
+            case "push":
+                if (dir == null) return "ERREUR : aucun projet ouvert";
+                return g.push(dir, rest);
+            default:
+                return "ERREUR : commande GitHub inconnue (repos, clone proprietaire/depot, create nom, status, push message, deconnecter)";
+        }
+    }
+
+    /** Recharge le fichier ouvert si l'agent l'a modifié ou supprimé. */
+    private void refreshOpenFile() {
+        if (current == null) return;
+        try {
+            if (!current.isFile()) { current = null; currentText = ""; updateLabel(); return; }
+            String t = readAny(current);
+            if (!t.equals(currentText)) { currentText = t; showFileView(t); }
+        } catch (IOException ignored) { }
+    }
+
+    private void addUndoAll() {
+        if (requestSnap == null) return;
+        if (undoAllRow != null) log.removeView(undoAllRow);
+        else if (!requestSnap.complete) line("· Projet très gros : l'annulation de la demande sera incomplète.", DIM);
+        TextView undo = pill("↶ Annuler toute la demande", TXT, PANEL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, px(40));
+        lp.topMargin = px(4);
+        log.addView(undo, lp);
+        undoAllRow = undo;
+        undo.setOnClickListener(v -> undoRequest());
+        scrollDown();
+    }
+
+    private void undoRequest() {
+        if (undoAllRow != null) { log.removeView(undoAllRow); undoAllRow = null; }
+        com.virtixstudio.kruxai.core.ProjectSnapshot s = requestSnap;
+        requestSnap = null;
+        if (s == null) return;
+        try {
+            int n = s.restore();
+            refreshOpenFile();
+            line("↶ Demande annulée (" + n + " fichier(s) remis dans leur état d'avant).", DIM);
+        } catch (IOException e) {
+            line("· Annulation impossible : " + e.getMessage(), RED);
+        }
+    }
+
+    /** Réponse finale de l'agent après ses outils : du texte, jamais un fichier à écrire. */
+    private void showFinal(String response) {
+        String r = response == null ? "" : response.replaceAll("(?s)<REFLEXION>.*?</REFLEXION>", "").trim();
+        line(r.isEmpty() ? "Terminé." : r, TXT);
     }
 
     private void handleAnswer(String response) {
