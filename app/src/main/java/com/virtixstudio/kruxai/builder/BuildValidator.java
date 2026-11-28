@@ -197,6 +197,8 @@ public final class BuildValidator {
     private static final Pattern PUBLIC_TYPE = Pattern.compile("\\bpublic\\s+(?:final\\s+|abstract\\s+)*(?:class|interface|enum)\\s+(\\w+)");
     private static final Pattern R_REF = Pattern.compile("(?<![\\w.])R\\.(\\w+)\\.(\\w+)");
     private static final Pattern CASE_R = Pattern.compile("\\bcase\\s+(?:[\\w.]+\\.)?R\\.\\w+\\.\\w+");
+    private static final Pattern ACTIVITY_CLASS = Pattern.compile("\\bclass\\s+\\w+\\s+extends\\s+(?:[\\w.]*\\.)?(?:AppCompat|Fragment)?Activity\\b");
+    private static final Pattern ON_CREATE = Pattern.compile("\\bvoid\\s+onCreate\\s*\\(");
     private static final Pattern BACK_OVERRIDE = Pattern.compile("\\bvoid\\s+onBackPressed\\s*\\(");
     private static final Pattern PLACEHOLDER = Pattern.compile(
         "(?im)^\\s*(//|/\\*|\\*|<!--).*(\\.\\.\\.\\s*(\\*/|-->)?\\s*$|rest of (the )?(code|file|class)|remaining (code|methods)|(le )?reste (du|de la|des) (code|classe|fichier|m[ée]thodes)|code inchang|same as (above|before)|unchanged)");
@@ -583,6 +585,8 @@ public final class BuildValidator {
             }
             if (CASE_R.matcher(stripped).find())
                 problems.add(path + " : \"case R.id.xxx\" ne compile plus (les R ne sont pas constants) ; remplace le switch par des if/else sur l'id");
+            if (ACTIVITY_CLASS.matcher(stripped).find() && ON_CREATE.matcher(stripped).find() && !stripped.contains("setContentView("))
+                problems.add(path + " : l'activité n'appelle jamais setContentView(...) dans onCreate : l'app s'ouvrirait sur un écran blanc ; ajoute setContentView(R.layout.xxx) ou une vue créée dans le code");
             if (BACK_OVERRIDE.matcher(stripped).find())
                 problems.add(path + " : onBackPressed() n'est plus appelé avec targetSdk 36 ; utilise getOnBackPressedDispatcher().addCallback(...)");
 
