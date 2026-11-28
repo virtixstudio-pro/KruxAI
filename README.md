@@ -348,3 +348,21 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 - [~] **Studio v2 (28/11)** : `studio-chat.patch` : liste des studios, création en 3 étapes (sans choix de modèle), chat avec agents, test réel des apps HTML dans un WebView caché (erreurs JS, clics, correction auto x2), Ouvrir l app. À tester sur téléphone.
 
 - [~] **Studio v2 (28/11)** : liste des studios, création en 3 étapes, chat avec agents, test réel des apps HTML (WebView caché), correction auto x2, Ouvrir l app. À tester.
+
+## Journal du 28/11/2026
+
+### Patchs prêts, à appliquer dans cet ordre (pas confirmés poussés)
+1. `globe-continents` : globe sans carte pleine derrière, continents verts tracés en vecteur qui tournent (`WelcomeGlobeView`). Idée du père du propriétaire. À tester : lisibilité du titre par-dessus le vert, vitesse 0.35 rad/s.
+2. `apercu-blanc` : l'aperçu des maquettes ne rejette plus les pages rendues par JS sans texte (`PreviewHtml.prepare`).
+3. `ecran-blanc-validateur` : le validateur exige un `setContentView` dans les activités natives (`BuildValidator`).
+4. `ecran-blanc-csp` : cause réelle de l'écran blanc des APK web : les apostrophes de la CSP du gabarit `index.html` devenaient des guillemets (`q()` dans `WebTemplates`), ce qui bloquait `app.js`. Corrigé avec `&#39;`. Les APK déjà construits restent blancs : à régénérer.
+5. `quota-compact` : quota des apps 5 → 3 (`build.yml`, `weekly_quota`), carte du menu remontée sous Nouveau chat et réduite à une ligne.
+
+### Reste à faire, dans l'ordre
+1. [ ] Recherche des messages : à moderniser (forme à choisir : champ en haut du menu avec résultats en direct, extrait surligné, ou écran plein écran).
+2. [ ] Paramètres : hiérarchie claire, supprimer la ligne Mes apps en double, accessibilité.
+3. [ ] Thème Blanc : icônes violettes fixes restantes.
+4. [ ] Consignes de Krux : sarcasme, pas d'imitation d'apps ou de sites, pas de pilotage de sites comme un humain.
+5. [ ] Aperçu : un script placé dans le head qui cherche un élément du body peut planter (à décaler après le chargement si besoin) ; l'aperçu bloque tout réseau (CDN, polices).
+6. [ ] Écran de stockage dans les quotas, sauvegarde en ligne (D1), Krux Code (compiler un projet importé, Réessayer, tableaux), proxy Cloudflare.
+- Rien n'est compilé en local : à vérifier par la CI puis sur téléphone.
