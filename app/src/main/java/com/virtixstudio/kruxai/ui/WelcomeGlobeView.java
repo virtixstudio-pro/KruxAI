@@ -4,14 +4,13 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
+import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 
-/** Globe animé (fil de fer) qui entoure le message d'accueil. Couleurs = thème courant. */
+/** Globe animé (fil de fer, continents verts) qui entoure le message d'accueil. Couleurs = thème courant. */
 public class WelcomeGlobeView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -76,17 +75,8 @@ public class WelcomeGlobeView extends View {
         // Tracé adouci : le titre, le sous-titre et les suggestions passent par-dessus le globe.
         float k = (lightBg ? 1.35f : 1f) * 0.6f;
 
-        if (!minimal) {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setShader(new RadialGradient(cx, cy, r * 1.25f,
-                    new int[]{a(accent, 70), a(accent, 22), a(accent, 0)},
-                    new float[]{0.55f, 0.85f, 1f}, Shader.TileMode.CLAMP));
-            canvas.drawCircle(cx, cy, r * 1.25f, paint);
-        }
-        paint.setShader(new RadialGradient(cx - r * 0.3f, cy - r * 0.35f, r * 1.1f,
-                new int[]{a(accent, 36), a(accent, 8)}, null, Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx, cy, r, paint);
-        paint.setShader(null);
+        // Plus de carte pleine derrière : seulement les continents et le fil de fer.
+        drawContinents(canvas, cx, cy, r, t);
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(getResources().getDisplayMetrics().density * 1.2f);
@@ -123,5 +113,81 @@ public class WelcomeGlobeView extends View {
         canvas.drawCircle(sx, sy, getResources().getDisplayMetrics().density * 3f, paint);
 
         if (animating) postInvalidateOnAnimation();
+    }
+
+    // Continents simplifiés (longitude, latitude), tracés en projection orthographique.
+    private static final double[][][] LAND = {
+        // Amérique du Nord
+        {{-165,68},{-140,70},{-115,70},{-95,72},{-80,69},{-65,62},{-56,52},{-66,44},{-75,38},{-81,31},{-80,25},{-84,30},{-90,29},{-97,27},{-97,21},{-90,21},{-87,16},{-83,10},{-78,8},{-80,7},{-85,10},{-92,15},{-105,20},{-112,28},{-117,32},{-124,40},{-124,48},{-135,58},{-150,60},{-165,60},{-166,64}},
+        // Groenland
+        {{-55,60},{-45,60},{-20,70},{-20,80},{-45,83},{-65,80},{-70,76},{-55,68}},
+        // Amérique du Sud
+        {{-78,8},{-72,12},{-62,10},{-52,5},{-50,0},{-35,-6},{-39,-14},{-41,-22},{-48,-26},{-58,-35},{-65,-42},{-68,-52},{-72,-54},{-75,-48},{-73,-38},{-71,-28},{-70,-18},{-76,-14},{-81,-5},{-80,0},{-77,4}},
+        // Eurasie
+        {{-9,37},{-9,43},{-2,44},{-5,48},{2,51},{8,54},{10,58},{5,62},{15,69},{30,71},{60,69},{80,73},{105,78},{130,72},{160,70},{180,68},{170,62},{160,58},{156,51},{142,52},{140,45},{130,42},{127,35},{122,40},{121,31},{118,24},{108,21},{106,10},{100,13},{103,2},{98,8},{97,17},{90,22},{80,15},{77,8},{73,20},{67,25},{57,26},{59,22},{52,16},{43,12},{35,28},{35,31},{36,36},{27,37},{24,40},{22,37},{19,42},{12,44},{8,44},{3,43},{-1,37},{-5,36}},
+        // Afrique
+        {{-17,21},{-13,28},{-6,35},{10,37},{11,33},{20,31},{32,31},{35,28},{43,12},{51,12},{40,-3},{40,-15},{35,-24},{32,-29},{20,-35},{18,-33},{12,-17},{14,-8},{9,-1},{9,4},{-8,4},{-13,8},{-17,14}},
+        // Australie
+        {{114,-22},{122,-18},{130,-12},{137,-12},{142,-11},{146,-19},{153,-26},{150,-37},{141,-38},{131,-31},{115,-34}},
+        // Îles : Royaume-Uni, Japon, Madagascar, Sumatra
+        {{-5,50},{1,51},{0,54},{-3,58},{-6,56}},
+        {{130,31},{135,34},{141,38},{142,44},{140,41},{136,36},{131,34}},
+        {{44,-25},{47,-25},{50,-15},{49,-12},{44,-17}},
+        {{95,5},{104,-3},{106,-6},{100,-1}},
+    };
+
+    private final Path landPath = new Path();
+    private final Path clipPath = new Path();
+
+    private void drawContinents(Canvas canvas, float cx, float cy, float r, float t) {
+        double centerLon = Math.toRadians(10.0) + t * 0.35;
+        double tilt = 0.32;
+        double cT = Math.cos(tilt), sT = Math.sin(tilt);
+        clipPath.reset();
+        clipPath.addCircle(cx, cy, r, Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(clipPath);
+        landPath.reset();
+        float[] pt = new float[2];
+        for (double[][] poly : LAND) {
+            for (int i = 0; i < poly.length; i++) {
+                double[] p0 = poly[i], p1 = poly[(i + 1) % poly.length];
+                int steps = 5;
+                for (int s = 0; s < steps; s++) {
+                    double f = s / (double) steps;
+                    double lon = p0[0] + (p1[0] - p0[0]) * f;
+                    double lat = p0[1] + (p1[1] - p0[1]) * f;
+                    project(lon, lat, centerLon, cT, sT, pt);
+                    float x = cx + pt[0] * r, y = cy - pt[1] * r;
+                    if (i == 0 && s == 0) landPath.moveTo(x, y); else landPath.lineTo(x, y);
+                }
+            }
+            landPath.close();
+        }
+        int green = lightBg ? Color.rgb(34, 150, 84) : Color.rgb(70, 210, 130);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(a(green, lightBg ? 120 : 105));
+        canvas.drawPath(landPath, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(getResources().getDisplayMetrics().density * 1f);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        paint.setColor(a(green, 190));
+        canvas.drawPath(landPath, paint);
+        canvas.restore();
+    }
+
+    /** Projection orthographique ; la face cachée est ramenée sur le bord du disque. */
+    private static void project(double lonDeg, double latDeg, double centerLon,
+                                double cT, double sT, float[] out) {
+        double lon = Math.toRadians(lonDeg) - centerLon, lat = Math.toRadians(latDeg);
+        double x = Math.cos(lat) * Math.sin(lon);
+        double y = cT * Math.sin(lat) - sT * Math.cos(lat) * Math.cos(lon);
+        double z = sT * Math.sin(lat) + cT * Math.cos(lat) * Math.cos(lon);
+        if (z < 0) {
+            double n = Math.hypot(x, y);
+            if (n > 1e-6) { x /= n; y /= n; }
+        }
+        out[0] = (float) x;
+        out[1] = (float) y;
     }
 }
