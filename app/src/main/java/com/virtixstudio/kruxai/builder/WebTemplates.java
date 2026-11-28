@@ -61,7 +61,7 @@ public final class WebTemplates {
         m.put(WWW + "/index.html", L(
             "<!doctype html><html lang='fr'><head><meta charset='utf-8'>",
             "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>",
-            "<meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; "
+            "<meta http-equiv='Content-Security-Policy' content=\"default-src &#39;none&#39;; script-src file:; style-src file: &#39;unsafe-inline&#39;; "
                 + "img-src file: data: blob:; font-src file: data:; connect-src https:\">",
             "<title>" + name + "</title><link rel='stylesheet' href='app.css'></head>",
             "<body><div id='root'></div><script src='app.js'></script></body></html>"));
