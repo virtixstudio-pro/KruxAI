@@ -419,3 +419,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [~] Studio : blocs de code repliés à 6 lignes avec Voir/Réduire (`StudioActivity.fillBody`, pas compilé en local).
 
 - [~] Studio : modèle choisi par rôle (développeur Codestral, testeur Flash), code envoyé en correction jusqu a 60000 caractères, relecture du code après un test réussi (`reviewBuild`). Pas compilé en local.
+
+- [~] Globe d accueil : Lune en orbite (derrière puis devant) et étoiles scintillantes (`WelcomeGlobeView.drawMoon`, `drawStars`). Pas compilé en local.

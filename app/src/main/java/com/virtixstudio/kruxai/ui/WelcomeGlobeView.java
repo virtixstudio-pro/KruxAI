@@ -76,6 +76,8 @@ public class WelcomeGlobeView extends View {
         float k = (lightBg ? 1.35f : 1f) * 0.6f;
 
         // Plus de carte pleine derrière : seulement les continents et le fil de fer.
+        drawStars(canvas, w, h, t);
+        drawMoon(canvas, cx, cy, r, t, true);
         drawContinents(canvas, cx, cy, r, t);
 
         paint.setStyle(Paint.Style.STROKE);
@@ -112,6 +114,7 @@ public class WelcomeGlobeView extends View {
         paint.setColor(a(accent, 230));
         canvas.drawCircle(sx, sy, getResources().getDisplayMetrics().density * 3f, paint);
 
+        drawMoon(canvas, cx, cy, r, t, false);
         if (animating) postInvalidateOnAnimation();
     }
 
@@ -135,6 +138,45 @@ public class WelcomeGlobeView extends View {
         {{44,-25},{47,-25},{50,-15},{49,-12},{44,-17}},
         {{95,5},{104,-3},{106,-6},{100,-1}},
     };
+
+    private static final double[][] STARS = {
+        {0.08,0.12},{0.22,0.05},{0.40,0.09},{0.62,0.04},{0.85,0.10},{0.93,0.28},{0.05,0.40},
+        {0.95,0.52},{0.10,0.70},{0.30,0.88},{0.55,0.92},{0.80,0.85},{0.92,0.75},{0.15,0.55}};
+
+    private void drawStars(Canvas canvas, float w, float h, float t) {
+        float d = getResources().getDisplayMetrics().density;
+        int col = lightBg ? accent : Color.WHITE;
+        paint.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < STARS.length; i++) {
+            float tw = 0.5f + 0.5f * (float) Math.sin(t * 1.3 + i * 1.7);
+            paint.setColor(a(col, (int) ((lightBg ? 30 : 40) + (lightBg ? 50 : 110) * tw)));
+            canvas.drawCircle((float) STARS[i][0] * w, (float) STARS[i][1] * h, d * (1f + (i % 3) * 0.5f), paint);
+        }
+    }
+
+    private void drawMoon(Canvas canvas, float cx, float cy, float r, float t, boolean behind) {
+        double ang = t * 0.18 + 2.0;
+        float depth = (float) Math.sin(ang);
+        if ((depth < 0) != behind) return;
+        float mr = r * 0.17f * (0.85f + 0.15f * depth);
+        float ox = Math.min(r * 1.5f, getWidth() / 2f - mr * 1.3f);
+        float mx = cx + (float) Math.cos(ang) * ox;
+        float my = cy - r * 0.1f + depth * r * 0.3f;
+        int base = lightBg ? Color.rgb(120, 120, 140) : Color.rgb(225, 225, 235);
+        int al = behind ? 80 : 150;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(a(base, al));
+        canvas.drawCircle(mx, my, mr, paint);
+        paint.setColor(a(Color.rgb(140, 140, 160), al / 2));
+        canvas.drawCircle(mx - mr * 0.30f, my - mr * 0.20f, mr * 0.22f, paint);
+        canvas.drawCircle(mx + mr * 0.25f, my + mr * 0.30f, mr * 0.15f, paint);
+        canvas.drawCircle(mx + mr * 0.35f, my - mr * 0.35f, mr * 0.10f, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(getResources().getDisplayMetrics().density);
+        paint.setColor(a(accent, al / 2));
+        canvas.drawCircle(mx, my, mr * 1.12f, paint);
+        paint.setStyle(Paint.Style.FILL);
+    }
 
     private final Path landPath = new Path();
     private final Path clipPath = new Path();
