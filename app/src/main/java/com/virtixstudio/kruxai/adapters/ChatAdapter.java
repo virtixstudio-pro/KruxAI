@@ -437,7 +437,16 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     fileName = extractFileNameFromCode(code);
                 }
 
-                addCodeBlock(
+                boolean visualShown = false;
+                if ("html".equalsIgnoreCase(language) && code.contains("<")) {
+                    visualShown = true;
+                    if (i < lines.size()) {
+                        addVisual(holder.messageContainer, code);
+                    } else {
+                        addVisualPending(holder.messageContainer);
+                    }
+                }
+                if (!visualShown) addCodeBlock(
                         holder.messageContainer,
                         language,
                         fileName,
@@ -646,6 +655,47 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
+    }
+
+    private void addVisual(LinearLayout container, final String code) {
+        final Context context = container.getContext();
+        int accent = com.virtixstudio.kruxai.ui.KruxTheme.get(context, "accent");
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vp.setMargins(4, 6, 4, 4);
+        container.addView(com.virtixstudio.kruxai.ui.VisualViewer.inline(context, code), vp);
+
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        String[] labels = {"Copier le code", "Plein écran"};
+        for (int k = 0; k < labels.length; k++) {
+            final int which = k;
+            TextView b = new TextView(context);
+            b.setText(labels[k]);
+            b.setTextColor(accent);
+            b.setTextSize(12);
+            b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            b.setPadding(dp(context, 8), dp(context, 6), dp(context, 12), dp(context, 6));
+            b.setOnClickListener(v -> {
+                if (which == 0) copyText(context, code, "Code copié");
+                else com.virtixstudio.kruxai.ui.VisualViewer.show(context, code);
+            });
+            row.addView(b);
+        }
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rp.setMargins(4, 0, 4, 8);
+        container.addView(row, rp);
+    }
+
+    private void addVisualPending(LinearLayout container) {
+        Context context = container.getContext();
+        TextView t = new TextView(context);
+        t.setText("Visuel en préparation…");
+        t.setTextColor(com.virtixstudio.kruxai.ui.KruxTheme.get(context, "text2"));
+        t.setTextSize(13);
+        t.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 10));
+        container.addView(t);
     }
 
     private void addCodeBlock(

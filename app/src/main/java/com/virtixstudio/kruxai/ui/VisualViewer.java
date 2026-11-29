@@ -24,6 +24,55 @@ public final class VisualViewer {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
 
+    /** Visuel intégré à la bulle : hauteur ajustée au contenu, réseau et fichiers bloqués. */
+    public static android.view.View inline(final Context ctx, String html) {
+        final FrameLayout frame = new FrameLayout(ctx);
+        GradientDrawable fg = new GradientDrawable();
+        fg.setColor(Color.WHITE);
+        fg.setCornerRadius(dp(ctx, 14));
+        frame.setBackground(fg);
+        frame.setClipToOutline(true);
+        final WebView web = new WebView(ctx);
+        WebSettings ws = web.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
+        ws.setSupportMultipleWindows(false);
+        ws.setBlockNetworkLoads(true);
+        ws.setAllowFileAccess(false);
+        ws.setAllowContentAccess(false);
+        ws.setDomStorageEnabled(false);
+        ws.setDatabaseEnabled(false);
+        ws.setGeolocationEnabled(false);
+        web.setBackgroundColor(Color.WHITE);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(final WebView v, String url) {
+                v.postDelayed(() -> v.evaluateJavascript(
+                        "Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)",
+                        val -> {
+                            try {
+                                int css = (int) Double.parseDouble(val.replace("\"", ""));
+                                int h = Math.min(Math.max(dp(ctx, css), dp(ctx, 120)), dp(ctx, 520));
+                                ViewGroup.LayoutParams lp = v.getLayoutParams();
+                                if (lp != null && lp.height != h) {
+                                    lp.height = h;
+                                    v.setLayoutParams(lp);
+                                }
+                            } catch (Exception ignored) {
+                            }
+                        }), 200);
+            }
+        });
+        frame.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 260)));
+        web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+        return frame;
+    }
+
     public static void show(Context ctx, String html) {
         int bg = KruxTheme.get(ctx, "bg");
         int tx = KruxTheme.get(ctx, "text");
