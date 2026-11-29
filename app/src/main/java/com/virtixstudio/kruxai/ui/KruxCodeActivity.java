@@ -1178,6 +1178,54 @@ public class KruxCodeActivity extends AppCompatActivity {
     // Le jeton GitHub reste dans le dossier no_backup de l'app : hors sauvegarde Google, jamais envoyé à l'IA.
     private File ghTokenFile() { return new File(getNoBackupFilesDir(), "gh_token"); }
 
+    private void askGithubToken(final Runnable then, final Runnable cancel) {
+        final String cid = com.virtixstudio.kruxai.core.GithubDeviceFlow.clientId(this);
+        if (cid.isEmpty()) { askGithubTokenManual(then, cancel); return; }
+        final java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean(false);
+        new Thread(() -> {
+            try {
+                final com.virtixstudio.kruxai.core.GithubDeviceFlow.Code code = com.virtixstudio.kruxai.core.GithubDeviceFlow.start(cid);
+                runOnUiThread(() -> {
+                    final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                            .setTitle("Connexion GitHub")
+                            .setMessage("1. Appuie sur « Ouvrir GitHub ».\n2. Entre ce code : " + code.userCode + "\n3. Valide, puis reviens ici : la connexion se termine toute seule.")
+                            .setCancelable(false)
+                            .setPositiveButton("Ouvrir GitHub", null)
+                            .setNeutralButton("Copier le code", null)
+                            .setNegativeButton("Annuler", (dd, w) -> { stop.set(true); cancel.run(); })
+                            .create();
+                    dlg.show();
+                    dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v ->
+                            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(code.verifyUrl))));
+                    dlg.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("code GitHub", code.userCode));
+                    });
+                    new Thread(() -> {
+                        try {
+                            final String tok = com.virtixstudio.kruxai.core.GithubDeviceFlow.poll(cid, code.deviceCode, code.interval, code.expiresIn * 1000L, stop);
+                            saveGhToken(tok);
+                            runOnUiThread(() -> { dlg.dismiss(); then.run(); });
+                        } catch (Exception e) {
+                            final String msg = String.valueOf(e.getMessage());
+                            runOnUiThread(() -> {
+                                dlg.dismiss();
+                                if (!stop.get()) android.widget.Toast.makeText(this, "Connexion GitHub : " + msg, android.widget.Toast.LENGTH_LONG).show();
+                                cancel.run();
+                            });
+                        }
+                    }).start();
+                });
+            } catch (Exception e) {
+                final String msg = String.valueOf(e.getMessage());
+                runOnUiThread(() -> {
+                    android.widget.Toast.makeText(this, "Connexion GitHub : " + msg, android.widget.Toast.LENGTH_LONG).show();
+                    cancel.run();
+                });
+            }
+        }).start();
+    }
+
     private String readGhToken() {
         try {
             File f = ghTokenFile();
@@ -1192,7 +1240,7 @@ public class KruxCodeActivity extends AppCompatActivity {
         catch (IOException e) { Toast.makeText(this, "Jeton non enregistré : " + e.getMessage(), Toast.LENGTH_LONG).show(); }
     }
 
-    private void askGithubToken(final Runnable then, final Runnable cancel) {
+    private void askGithubTokenManual(final Runnable then, final Runnable cancel) {
         final EditText et = new EditText(this);
         et.setHint("github_pat_…");
         et.setSingleLine(true);

@@ -106,6 +106,7 @@ public class SettingsActivity extends AppCompatActivity {
         // ---- Données
         LinearLayout data = section(root, "Mes données");
         row(data, "Exporter la discussion", "Envoie la discussion en cours en texte (Markdown)", false, () -> give(ACTION_EXPORT));
+        row(data, "Stockage", "Projets et fichiers : voir la taille, libérer de l'espace", false, () -> StorageSettings.show(this));
         row(data, "Synchronisation", com.virtixstudio.kruxai.core.CloudSync.statusLine(this) + "  ·  touche pour relancer", false, this::syncNow);
         row(data, "Mémoire", "Ce que KRUX sait de toi : voir, modifier, supprimer", false,
             () -> startActivity(new Intent(this, MemoryActivity.class)));
