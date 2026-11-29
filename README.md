@@ -14,6 +14,8 @@ Dépôt : `virtixstudio-pro/KruxAI`, branche `main`. Mise à jour du 29 novembre
 - Pas de carte bancaire : uniquement des services gratuits sans carte.
 - Interface compacte, réponses courtes, commandes prêtes à copier, honnêteté sur ce qui est testé ou non.
 - Économie de quota : jamais de gros `cat` ni de longues sorties, seulement les lignes utiles.
+- Reprise : cloner le dépôt, lire le README par extraits (sed -n, grep, jamais en entier) et seulement les lignes utiles du code.
+- Avant de fournir du code : lancer javac -proc:none sur chaque fichier Java modifié et ne livrer que sans erreur de syntaxe (les « cannot find symbol » sont normaux sans SDK Android). Un &-isolé ou un sed mal échappé a déjà cassé le build (MainActivity ligne 1032).
 - Ne jamais enregistrer qu'un utilisateur est mineur. Ne pas publier l'APK tant que des clés API sont dedans.
 
 ## Déjà poussé sur GitHub
