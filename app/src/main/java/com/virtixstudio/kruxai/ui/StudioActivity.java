@@ -593,14 +593,14 @@ public class StudioActivity extends AppCompatActivity {
         String prompt;
         if (builder && fixErrors != null) {
             prompt = "Le test réel de l'app a relevé ces problèmes :\n" + fixErrors
-                + "\n\nCorrige-les sans rien changer d'autre. Code actuel :\n" + cut(cur.lastHtml, 14000);
+                + "\n\nCorrige-les sans rien changer d'autre. Code actuel :\n" + cut(cur.lastHtml, 60000);
         } else if (builder && iterate) {
-            prompt = "DEMANDE : " + request + "\n\nCode actuel de l'app, à modifier selon la demande :\n" + cut(cur.lastHtml, 14000);
+            prompt = "DEMANDE : " + request + "\n\nCode actuel de l'app, à modifier selon la demande :\n" + cut(cur.lastHtml, 60000);
         } else {
             prompt = previous.length() == 0 ? request : "DEMANDE : " + request + "\n\nTRAVAIL DES COLLÈGUES :\n" + previous;
         }
 
-        ApiClient.sendRequest(KruxModel.KRUX_33_70B, sys.toString(), prompt, new ApiClient.ApiCallback() {
+        ApiClient.sendRequest(modelFor(agent, builder), sys.toString(), prompt, new ApiClient.ApiCallback() {
             @Override
             public void onSuccess(final String responseText, final String modelBrand) {
                 runOnUiThread(() -> {
@@ -657,6 +657,8 @@ public class StudioActivity extends AppCompatActivity {
                 StringBuilder errs = new StringBuilder();
                 for (String e : r.errors) errs.append("- ").append(e).append("\n");
                 step(tk, order, pos, request, previous, realMode, iterate, fixes + 1, errs.toString());
+            } else if (r.ok && fixes == 0 && realMode) {
+                reviewBuild(tk, order, pos, request, previous, realMode, iterate, fixes, html);
             } else {
                 step(tk, order, pos + 1, request, previous, realMode, iterate, 0, null);
             }
@@ -693,6 +695,49 @@ public class StudioActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------------------ ouvrir l'app générée
+
+    private static KruxModel modelFor(String[] agent, boolean builder) {
+        if (builder) return KruxModel.KRUX_CODEUR_PRO;
+        if (isTester(agent[0])) return KruxModel.KRUX_35_FLASH;
+        return KruxModel.KRUX_33_70B;
+    }
+
+    /** Relecture du code par un autre modèle : liste de vrais défauts, ou OK. Une seule fois par build. */
+    private void reviewBuild(final int tk, final List<Integer> order, final int pos, final String request,
+                             final StringBuilder previous, final boolean realMode, final boolean iterate,
+                             final int fixes, final String html) {
+        showTyping("Relecteur lit le code…");
+        String sys = "Tu es relecteur de code web mobile. Liste au maximum 5 vrais défauts concrets "
+            + "(bouton sans action, fonction absente, erreur JavaScript probable, écran vide, texte à remplacer). "
+            + "Une ligne par défaut : - problème : correction. Si le code est bon, réponds seulement OK. Réponds en français.";
+        String prompt = "DEMANDE : " + request + "\n\nCODE :\n" + cut(html, 60000);
+        ApiClient.sendRequest(KruxModel.KRUX_33_70B, sys, prompt, new ApiClient.ApiCallback() {
+            @Override
+            public void onSuccess(final String responseText, final String modelBrand) {
+                runOnUiThread(() -> {
+                    if (tk != token || isFinishing()) return;
+                    clearTyping();
+                    String r = responseText.trim();
+                    if (r.toUpperCase().startsWith("OK") && r.length() < 20) {
+                        step(tk, order, pos + 1, request, previous, realMode, iterate, 0, null);
+                    } else {
+                        post(new Msg("Relecteur", r));
+                        post(new Msg("Studio", "Correction après relecture…"));
+                        step(tk, order, pos, request, previous, realMode, iterate, fixes + 1, "Relecture du code :\n" + r);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(final String errorMessage) {
+                runOnUiThread(() -> {
+                    if (tk != token || isFinishing()) return;
+                    clearTyping();
+                    step(tk, order, pos + 1, request, previous, realMode, iterate, 0, null);
+                });
+            }
+        });
+    }
 
     private void openApp(String html) {
         final Dialog dlg = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);

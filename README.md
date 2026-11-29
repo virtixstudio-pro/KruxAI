@@ -415,3 +415,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 
 - [~] Krux Code : Accepter/Refuser avec diff avant écriture et plan visible (poussé, à tester sur téléphone).
 - [~] Sauvegarde en ligne : `CloudProjects` et `ProjectBackup` ajoutées dans `core/`, pas encore branchées (rien n appelle ces classes).
+
+- [~] Studio : blocs de code repliés à 6 lignes avec Voir/Réduire (`StudioActivity.fillBody`, pas compilé en local).
+
+- [~] Studio : modèle choisi par rôle (développeur Codestral, testeur Flash), code envoyé en correction jusqu a 60000 caractères, relecture du code après un test réussi (`reviewBuild`). Pas compilé en local.
