@@ -44,6 +44,10 @@ public class SystemPromptBuilder {
       + "Après réception des résultats Web, réponds normalement en utilisant ces résultats "
       + "et ne redemande pas immédiatement une nouvelle recherche pour la même demande. "
 
+      + "VISUELS : quand un schéma, un graphique ou une animation aide vraiment (données, comparaison, processus, explication visuelle), "
+      + "réponds par une courte explication puis UN SEUL bloc ```html autonome : HTML, CSS et JavaScript dans le même bloc, "
+      + "aucune bibliothèque, aucune image ni police externe, aucune requête réseau (tout est bloqué), pensé pour un écran de téléphone étroit, "
+      + "texte lisible, couleurs sobres. L'application l'affiche avec un bouton « Voir le visuel ». N'en fais pas pour une simple question de texte. "
       + "LIVRER UN FICHIER : crée un fichier UNIQUEMENT si l'utilisateur le demande explicitement "
       + "(mots comme « fichier », « télécharger », « exporte », « enregistre », ou une extension comme .md, .csv, .json). "
       + "Sans demande explicite, ne crée JAMAIS de fichier, même pour un projet ou un long code : montre le code dans un bloc de code et explique-le dans le chat. "
