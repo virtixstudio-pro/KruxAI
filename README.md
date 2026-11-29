@@ -1,12 +1,11 @@
 # KRUX AI
 
 Application Android native (Java) de Virtix Studio : discussion avec plusieurs modèles d'IA, création d'applications Android, recherche web, voix, mémoire.
-Dépôt : `virtixstudio-pro/KruxAI`, branche `main`. Mise à jour du 22 novembre 2026.
+Dépôt : `virtixstudio-pro/KruxAI`, branche `main`. Mise à jour du 29 novembre 2026.
 
 ## Règles de travail (à respecter)
 
-- Un patch à la fois. Pour chaque patch : le fichier `.patch` (dans `~/storage/downloads`) et UNE commande complète :
-  `git apply --check ... && git apply ... && git add -A && git commit -m "..." && git push origin main`
+- Pas de fichier .patch : le code et les commandes sont donnés à coller dans Termux, par petites étapes pour économiser le quota.
 - Le README se met à jour par commandes `sed` ou `printf`, pas par patch (le README local diverge).
 - Ne recloner GitHub que si l'utilisateur dit « mise à jour ».
 - Ne jamais déplacer ni supprimer de fichiers ou de fonctionnalités sans son accord.
@@ -405,3 +404,28 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 
 ## Journal du 29/11/2026
 - [~] Ton sarcastique efficace (sauf si la personne est mal), inspiration d apps existantes permise (pas de nom ni logo, pas de faux écran de connexion), voix réglable dans Paramètres (VoiceSettings), non compilé.
+
+## Journal du 29/11/2026
+
+### Fait (poussé, à tester sur téléphone)
+- [~] Ton de Krux : sarcastique mais efficace, sans sarcasme si la personne est stressée ou parle d'un vrai problème (`SystemPromptBuilder`).
+- [~] Inspiration d'apps existantes permise (organisation, écrans, fonctions). Interdits : nom ou logo d'une marque, faux écran de connexion ou fausse banque, espionnage (`SystemPromptBuilder`, `WebBuilder`).
+- [~] Voix de Krux : Paramètres > Voix de Krux (`VoiceSettings`, `VoiceStyler.load/save`), vitesse, hauteur, bouton Tester.
+- [~] Stockage : Paramètres > Mes données > Stockage (`StorageSettings`), « X / 20 Mo », suppression par projet ou fichier.
+- [~] Connexion GitHub sans jeton : Device Flow (`GithubDeviceFlow`), OAuth App « Krux by Virtix Studio », Client ID public dans `krux_config.json` (`github_client_id`), sans secret. Repli sur le dialogue de jeton si absent. Scope `repo`.
+- [~] Krux Code : bouton « Refuser ce fichier » sous chaque ECRIRE ou PATCH (`addUndoFile`), l'agent n'est pas mis en pause. Règles COMPTES ET FORMULAIRES dans le prompt : jamais de mot de passe ni de code saisi par Krux, arrêt devant un captcha, accord avant l'envoi d'une inscription.
+- [~] Questions avant la création d'une app : posées par Krux, une par écran, cases ou réponse libre (`QuestionFlow`), repli sur l'ancien panneau (`showAppQuestions`), lien « Icône et base de données… ».
+- [~] Correctif : l'accueil ne se cachait pas quand des messages hors ligne étaient restaurés (`queueForNet` appelle `updateWelcomePanel`).
+- Méthode : plus de fichiers .patch, code et commandes directement dans Termux, par petites étapes (quota).
+
+### Reste à faire, dans l'ordre
+1. [ ] Proxy Cloudflare : retirer les clés de l'APK, puis révoquer et renouveler toutes les clés. Pas d'APK public avant.
+2. [ ] Krux Code : Accepter/Refuser avant écriture (agent en pause, diff affiché), plan visible, compiler sans IA, `KRUX.md` par projet, confirmation à l'écran avant l'envoi d'un formulaire.
+3. [ ] Sauvegarde en ligne liée au compte (D1, 20 Mo).
+4. [ ] Interface : recherche des messages, Paramètres (hiérarchie, ligne Mes apps en double, accessibilité), icônes violettes du thème Blanc, bouton Réessayer, tableaux, extrait de la demande dans les bulles « Hors connexion ».
+5. [ ] Apps générées : consignes de design des sites, aperçu (script du head, CDN et polices).
+6. [ ] Idées retenues : app par lien sans APK (Cloudflare), capture d'écran vers app, test automatique par Krux, remix en un tap, historique des versions.
+7. [ ] Nettoyage : bloc « À faire du 22/11 » en double ; `README.m` vide à supprimer sur accord ; `clav/arrays.xml` à confirmer.
+
+### À tester sur téléphone (un seul test, artefact KruxAI-debug-apk)
+Voix et test, ton sarcastique et son exception, demande « style WhatsApp », stockage, connexion GitHub (code à saisir) dans Krux Code, Refuser ce fichier, questions de création, accueil hors ligne.
