@@ -1136,6 +1136,24 @@ public class KruxCodeActivity extends AppCompatActivity {
     private boolean codeToolsUsed;
     private View undoAllRow;
 
+    private void addUndoFile(final File f, final byte[] before) {
+        final android.widget.TextView b = new android.widget.TextView(this);
+        b.setText("↶ Refuser ce fichier : " + f.getName());
+        b.setTextColor(RED);
+        b.setPadding(24, 12, 24, 12);
+        b.setOnClickListener(v -> {
+            try {
+                if (before == null) { if (f.exists() && !f.delete()) throw new IOException("suppression impossible"); }
+                else java.nio.file.Files.write(f.toPath(), before);
+                log.removeView(b);
+                refreshOpenFile();
+                line("↶ " + f.getName() + " remis dans son état d'avant.", DIM);
+            } catch (IOException e) { line("· Refus impossible : " + e.getMessage(), RED); }
+        });
+        log.addView(b);
+        scrollDown();
+    }
+
     private static String trimObs(String s, int max) {
         return s.length() <= max ? s : s.substring(s.length() - max);
     }
@@ -1267,6 +1285,8 @@ public class KruxCodeActivity extends AppCompatActivity {
         codeToolsUsed = true;
         String lbl = c.label().replace('\n', ' ');
         line("· " + (lbl.length() > 90 ? lbl.substring(0, 90) + "…" : lbl), DIM);
+        final File[] tgt = {null};
+        final byte[][] old = {null};
         final Runnable go = () -> new Thread(() -> {
             String out;
             try {
@@ -1275,6 +1295,13 @@ public class KruxCodeActivity extends AppCompatActivity {
                 } else {
                     if (dir == null) throw new IOException("aucun projet ouvert");
                     if (c.writes() && requestSnap == null) requestSnap = com.virtixstudio.kruxai.core.ProjectSnapshot.take(dir);
+                    if (c.tool.equals("ECRIRE") || c.tool.equals("PATCH")) {
+                        try {
+                            File t = new com.virtixstudio.kruxai.core.CodeTools(dir).resolve(c.arg.trim());
+                            tgt[0] = t;
+                            if (t.isFile() && t.length() < 2000000) old[0] = java.nio.file.Files.readAllBytes(t.toPath());
+                        } catch (Exception ignored) { }
+                    }
                     out = new com.virtixstudio.kruxai.core.CodeTools(dir).run(c);
                 }
             } catch (Exception e) {
@@ -1285,7 +1312,7 @@ public class KruxCodeActivity extends AppCompatActivity {
                 if (myRun != runId) return;
                 boolean err = res.startsWith("ERREUR");
                 if (c.writes() || err || c.tool.equals("GITHUB")) line("  " + firstLine(res), err ? RED : GREEN);
-                if (c.writes() && !err) { refreshOpenFile(); addUndoAll(); }
+                if (c.writes() && !err) { refreshOpenFile(); addUndoAll(); if (tgt[0] != null) addUndoFile(tgt[0], old[0]); }
                 cb.done("> " + c.label() + "\n" + res + "\n\n");
             });
         }).start();

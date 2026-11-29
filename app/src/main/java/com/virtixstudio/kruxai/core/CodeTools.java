@@ -68,7 +68,7 @@ public final class CodeTools {
 
     // ------------------------------------------------------------------ chemins
 
-    private File resolve(String rel) throws IOException {
+    public File resolve(String rel) throws IOException {
         String p = rel == null ? "" : rel.trim();
         if (p.startsWith("\"") && p.endsWith("\"") && p.length() > 1) p = p.substring(1, p.length() - 1);
         while (p.startsWith("/")) p = p.substring(1);
