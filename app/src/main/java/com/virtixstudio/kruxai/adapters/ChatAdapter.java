@@ -401,6 +401,19 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Vrai pendant que Krux écrit le message : les boutons d'action des blocs de code restent cachés. */
     private boolean writing = false;
 
+    private boolean userAskedForCode(AiViewHolder holder) {
+        int pos = holder.getAdapterPosition();
+        if (pos < 0) return true;
+        for (int k = Math.min(pos, messageList.size()) - 1; k >= 0; k--) {
+            ChatMessage m = messageList.get(k);
+            if (m != null && m.isUser()) {
+                String t = m.getText() == null ? "" : m.getText().toLowerCase();
+                return t.matches("(?s).*(\\bcode\\b|\\bhtml\\b|source|script|\\bcss\\b|fichier|\\bjs\\b).*");
+            }
+        }
+        return false;
+    }
+
     private void renderMessage(
             AiViewHolder holder,
             String markdown
@@ -446,12 +459,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                         addVisualPending(holder.messageContainer);
                     }
                 }
-                addCodeBlock(
-                        holder.messageContainer,
-                        language,
-                        fileName,
-                        code
-                );
+                if (!visualShown || userAskedForCode(holder)) {
+                    addCodeBlock(holder.messageContainer, language, fileName, code);
+                }
 
                 if (i < lines.size()) {
                     i++;
