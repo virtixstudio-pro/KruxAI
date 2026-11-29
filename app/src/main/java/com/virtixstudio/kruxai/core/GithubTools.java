@@ -138,6 +138,7 @@ public final class GithubTools {
 
     /** Télécharge owner/repo dans root/<nom> et mémorise l'état distant. Rend le dossier du projet. */
     public File clone(String fullName, File root) throws IOException {
+        fullName = fullName.trim().replaceAll("^(https?://)?(www\\.)?github\\.com/", "").replaceAll("/+$", "").replaceAll("\\.git$", "");
         if (!fullName.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) throw new IOException("nom attendu : proprietaire/depot");
         JSONObject info = api("GET", "/repos/" + fullName, null);
         String branch = info.optString("default_branch", "main");

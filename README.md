@@ -15,6 +15,7 @@ Dépôt : `virtixstudio-pro/KruxAI`, branche `main`. Mise à jour du 29 novembre
 - Interface compacte, réponses courtes, commandes prêtes à copier, honnêteté sur ce qui est testé ou non.
 - Économie de quota : jamais de gros `cat` ni de longues sorties, seulement les lignes utiles.
 - Graphiques : le modèle écrit un bloc ```visuel (aperçu seul, jamais de carte de code) ; un bloc ```html reste du code demandé (aperçu + carte de code). Consigne dans `SystemPromptBuilder`, rendu dans `ChatAdapter`. Non testé sur téléphone.
+- Krux Code : `GITHUB: clone` accepte « proprietaire/depot.git » et les URL github.com (le suffixe .git donnait « dépôt inexistant »). Connexion Device Flow : à tester.
 - Reprise : cloner le dépôt, lire le README par extraits (sed -n, grep, jamais en entier) et seulement les lignes utiles du code.
 - Avant de fournir du code : lancer javac -proc:none sur chaque fichier Java modifié et ne livrer que sans erreur de syntaxe (les « cannot find symbol » sont normaux sans SDK Android). Un &-isolé ou un sed mal échappé a déjà cassé le build (MainActivity ligne 1032).
 - Ne jamais enregistrer qu'un utilisateur est mineur. Ne pas publier l'APK tant que des clés API sont dedans.
