@@ -69,7 +69,7 @@ Légende : [ ] à faire, [~] en cours, [x] fait. Un patch à la fois, README mis
 - [ ] **Recadrage libre des photos** : cadre à déplacer (vue dédiée) ; aujourd'hui « Modifier » ne fait que rogner au carré et pivoter.
 8. [ ] **Sélecteur de modèles plus agréable** : petite fenêtre compacte qui se déroule comme un parchemin, au lieu d'un grand carré plein écran ; liste qui défile car il y a plus de modèles à afficher ; couleurs du thème, badge PETIT/GRAND, description courte (`showKruxModelSelector`). Couleurs du thème suivies (patch `theme-blanc-lisible`) ; reste le format parchemin.
 - [ ] **Thème Blanc, fin de couverture** : blancs et fonds sombres encore codés en dur dans `activity_privacy`, `activity_studio`, `activity_signup`, `activity_auth_welcome` (layouts) et dans le bloc d'aperçu des bulles de `MainActivity` (vers la ligne 3570, à vérifier s'il sert encore). Demander une capture d'un écran resté cassé.
-- [~] **Splash : noir de marque fixe** (option) : la tête a des parties blanches et noires fixes, rendu incertain en thème Blanc. Fait par splash-noir, à tester.
+- [x] **Splash** : supprimé le 29/11, démarrage direct vers l'accueil ou la connexion.
 - [ ] **TTS : Live et bulle flottante** : `LiveActivity` et `FloatingKruxService` ont leur propre `TextToSpeech` (arrêt seulement, pas de reprise). Vérifier si le même défaut de pause existe.
 
 ### 2. Création d'apps
@@ -154,22 +154,6 @@ Objectif : qualité de pointe. L'utilisateur doit se dire « j'abandonne ChatGPT
 - [x] `google-connexion` : `GoogleSignInHelper` (Credential Manager + Firebase `GoogleAuthProvider`) branché sur les boutons de `AuthWelcomeActivity` et `LoginActivity`. Avant, les deux boutons étaient des bouchons. Nouveau compte Google : profil enregistré (`saveProfile`).
 - [ ] Côté Firebase (projet `krux-9fd33`) : activer le fournisseur Google ; la SHA-1 de la clé stable doit être dans l'app Android (étape « Print Debug Certificate Fingerprints » du workflow) ; retélécharger `google-services.json` après ajout.
 - [ ] À tester sur téléphone : connexion Google nouveau compte et compte existant ; erreur « SHA-1 » si l'empreinte manque.
-
-## À faire, noté le 22/11/2026 (demandes du propriétaire, dans l'ordre)
-1. [~] **Faux téléphone de l’aperçu** (agrandi, avatar déplaçable et navigateur faits, à tester sur téléphone) : grand (presque tout l'écran, un peu moins en haut comme une fenêtre Windows) ; 3e app factice **Navigateur** qui fonctionne ; avatar Krux sorti du téléphone, posé à côté (centre gauche), déplaçable, seulement pour personnaliser l'app avec lui.
-2. [ ] **Éditeur intégré à l'aperçu** : personnaliser l'app sans passer par Krux (ajouter une icône, rognage automatique...) pour économiser les quotas.
-3. [ ] **Bug photos** : envoi d'image = « API absent » (ex. Krux Flow) alors que le texte marche en choisissant Flow ; l'analyse de photo ne marche pas. Vérifier le choix du modèle vision et la clé.
-4. [ ] **Krux Code = vrai agent** (pas factice) : style terminal, sessions (bouton + en haut), conversations et fichiers conservés, coloration syntaxique, ouvre le navigateur de Krux, lit/extrait le texte des pages, parle peu et code plus.
-5. [ ] **Aperçu web** (HTML/CSS/JS) : mêmes systèmes que le faux téléphone.
-Méthode : le téléphone d'abord, puis un ou deux points à la fois. Économie de quota : peu de lecture, pas de gros cat.
-- [~] **Bug photos (22/11)** : avec une image, seuls Gemini et Mistral sont utilisés (`visionOnly`). KRUX Flow = Mistral. Hypothèse : Mistral refusait `image_url` en objet `{url}` (il documente une chaîne) ; la chaîne est maintenant envoyée pour Mistral. Le message « Clé Gemini absente » vu ensuite vient du repli sur Gemini (secret `GEMINI_API_KEY` vide ?) et masque la vraie erreur de Flow. À tester ; si ça échoue encore, coller l'erreur.
-- [~] **Mini chat Krux (22/11)** : avatar à droite, déplaçable ; panneau avec bulles (dictée ou texte) et éditeur intégré (nom, couleur, icône rognée en carré) sans appeler Krux. À tester.
-- [~] **Krux Code, partie 1 (22/11)** : sessions conservées (bouton ＋, menu sur le titre, suppression), conversations et fichier de chaque session gardés dans `SharedPreferences` (`krux_code`), les 5 dernières demandes sont renvoyées à Krux pour garder le fil, coloration syntaxique légère dans le diff (`CodeHighlighter`). À tester.
-- [ ] **Krux Code, partie 2 (agent)** : Krux ouvre le navigateur intégré, lit/extrait le texte des pages, enchaîne plusieurs actions (lire, modifier, créer) avec peu de texte ; coloration aussi dans la vue du fichier ouvert.
-- [~] **Krux Code, partie 2 (22/11)** : agent à actions. Krux répond par une ligne `OUVRIR: https://...` ou `CLIQUER: texte` ; l'app ouvre la page dans un navigateur visible en haut de l'écran (WebView, `NavigateurK`), extrait le texte (`document.body.innerText`, 6000 caractères max) et le renvoie à Krux, jusqu'à 5 actions par demande, puis la réponse habituelle (diff à appliquer). Seulement http/https. À tester sur téléphone : sites qui refusent le WebView, pages très longues, quotas.
-- [ ] Reste : coloration dans la vue du fichier ouvert, bouton Stop pendant l'agent, choix du modèle de Krux Code.
-- [~] **Aperçu web HTML/CSS/JS dans le faux téléphone (22/11)** : menu « Paramètres de l'aperçu » > **Aperçu téléphone Krux** ouvre l'app HTML dans le même téléphone que les apps React (barre d'état, réglages rapides, Bloc-notes, Navigateur, avatar, éditeur d'icône). `chrome.js` affiche tel quel un `index.html` sans TSX/TS/JSX. Limites : le mini chat/dictée n'est pas branché pour les pages HTML (pas de `Refiner`) ; l'iframe est isolée (`allow-scripts` seul) donc `localStorage` peut être refusé dans la page. À tester. Reste : brancher la dictée sur « Modifier avec Krux », et décider si ce téléphone devient l'aperçu par défaut.
-- [x] **Bouton Stop de l'agent Krux Code (22/11)** : pendant que Krux travaille, le bouton ▶ devient ■ ; un appui coupe la requête (`ApiClient.cancelCurrentRequest`), le chargement du navigateur et la suite des actions (compteur `runId` qui ignore les réponses tardives). À tester.
 
 ## À faire, noté le 22/11/2026 (demandes du propriétaire, dans l'ordre)
 1. [~] **Faux téléphone de l’aperçu** (agrandi, avatar déplaçable et navigateur faits, à tester sur téléphone) : grand (presque tout l'écran, un peu moins en haut comme une fenêtre Windows) ; 3e app factice **Navigateur** qui fonctionne ; avatar Krux sorti du téléphone, posé à côté (centre gauche), déplaçable, seulement pour personnaliser l'app avec lui.
@@ -288,7 +272,7 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 - Tester l'APK une seule fois, après toutes les modifications.
 
 ### Nettoyage du README à faire
-- Le bloc « À faire, noté le 22/11/2026 » est en double.
+- [x] Doublons supprimés le 29/11 (bloc « À faire du 22/11 » et journal du 29/11).
 - `README.m` est vide : à supprimer seulement avec ton accord.
 
 ## Journal du 24/11/2026 (nuit)
@@ -403,11 +387,9 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 5. [ ] Création de comptes sur des sites par le navigateur de Krux (règles à définir : jamais de mot de passe saisi par l'IA).
 
 ## Journal du 29/11/2026
-- [~] Ton sarcastique efficace (sauf si la personne est mal), inspiration d apps existantes permise (pas de nom ni logo, pas de faux écran de connexion), voix réglable dans Paramètres (VoiceSettings), non compilé.
-
-## Journal du 29/11/2026
 
 ### Fait (poussé, à tester sur téléphone)
+- [~] Splash animé supprimé : `SplashActivity` n'a plus d'écran et aiguille tout de suite vers l'accueil ou la connexion (`krux_splash_head.xml` et `activity_splash.xml` retirés).
 - [~] Ton de Krux : sarcastique mais efficace, sans sarcasme si la personne est stressée ou parle d'un vrai problème (`SystemPromptBuilder`).
 - [~] Inspiration d'apps existantes permise (organisation, écrans, fonctions). Interdits : nom ou logo d'une marque, faux écran de connexion ou fausse banque, espionnage (`SystemPromptBuilder`, `WebBuilder`).
 - [~] Voix de Krux : Paramètres > Voix de Krux (`VoiceSettings`, `VoiceStyler.load/save`), vitesse, hauteur, bouton Tester.
@@ -425,7 +407,7 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 4. [ ] Interface : recherche des messages, Paramètres (hiérarchie, ligne Mes apps en double, accessibilité), icônes violettes du thème Blanc, bouton Réessayer, tableaux, extrait de la demande dans les bulles « Hors connexion ».
 5. [ ] Apps générées : consignes de design des sites, aperçu (script du head, CDN et polices).
 6. [ ] Idées retenues : app par lien sans APK (Cloudflare), capture d'écran vers app, test automatique par Krux, remix en un tap, historique des versions.
-7. [ ] Nettoyage : bloc « À faire du 22/11 » en double ; `README.m` vide à supprimer sur accord ; `clav/arrays.xml` à confirmer.
+7. [ ] Nettoyage : `README.m` vide à supprimer sur accord ; `clav/arrays.xml` à confirmer.
 
 ### À tester sur téléphone (un seul test, artefact KruxAI-debug-apk)
 Voix et test, ton sarcastique et son exception, demande « style WhatsApp », stockage, connexion GitHub (code à saisir) dans Krux Code, Refuser ce fichier, questions de création, accueil hors ligne.
