@@ -66,6 +66,68 @@ public final class CodeTools {
         return new Call(tool, arg, body);
     }
 
+    // ------------------------------------------------------------------ aperçu et plan
+
+    /** Aperçu sans rien écrire : {ancien, nouveau} pour ECRIRE ou PATCH, null si autre outil ou si l'action échouera (run donne l'erreur). */
+    public String[] preview(Call c) {
+        try {
+            if (c.tool.equals("ECRIRE")) {
+                File f = resolve(c.arg.trim());
+                if (f.isDirectory() || c.body.length() > MAX_FILE) return null;
+                return new String[]{f.isFile() ? read(f) : "", c.body};
+            }
+            if (c.tool.equals("PATCH")) {
+                File f = resolve(c.arg.trim());
+                if (!f.isFile()) return null;
+                String old = read(f);
+                String[] err = new String[1];
+                String res = applyEdits(old, c.body, err);
+                return res == null ? null : new String[]{old, res};
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    /** Plan affiché à l'écran : text = titre puis étapes (☑ faite, ▶ en cours, ☐ à faire) ; rest = la réponse sans le plan. */
+    public static final class Plan {
+        public final String text;
+        public final String rest;
+        Plan(String text, String rest) { this.text = text; this.rest = rest; }
+    }
+
+    /** Bloc « PLAN: titre » suivi de lignes « - [ ] étape » (FIN facultatif). Ce n'est pas une action. Null s'il n'y en a pas. */
+    public static Plan extractPlan(String response) {
+        if (response == null) return null;
+        String r = response.replaceAll("(?s)<REFLEXION>.*?</REFLEXION>", "");
+        String[] ls = r.split("\n", -1);
+        Pattern head = Pattern.compile("^\\s*PLAN\\s*:\\s*(.*?)\\s*$");
+        Pattern step = Pattern.compile("^\\s*[-*]\\s*\\[([ xX]?)\\]\\s*(.*?)\\s*$");
+        int at = -1;
+        for (int i = 0; i < ls.length && at < 0; i++) if (head.matcher(ls[i]).matches()) at = i;
+        if (at < 0) return null;
+        Matcher hm = head.matcher(ls[at]);
+        hm.matches();
+        StringBuilder sb = new StringBuilder();
+        if (!hm.group(1).isEmpty()) sb.append(hm.group(1)).append('\n');
+        int i = at + 1;
+        int n = 0;
+        boolean current = false;
+        for (; i < ls.length; i++) {
+            Matcher sm = step.matcher(ls[i]);
+            if (!sm.matches()) break;
+            boolean done = !sm.group(1).trim().isEmpty();
+            sb.append(done ? "☑ " : (!current ? "▶ " : "☐ ")).append(sm.group(2)).append('\n');
+            if (!done) current = true;
+            n++;
+        }
+        if (n == 0) return null;
+        if (i < ls.length && ls[i].trim().equals("FIN")) i++;
+        StringBuilder rest = new StringBuilder();
+        for (int k = 0; k < at; k++) rest.append(ls[k]).append('\n');
+        for (int k = i; k < ls.length; k++) rest.append(ls[k]).append(k < ls.length - 1 ? "\n" : "");
+        return new Plan(sb.toString().trim(), rest.toString().trim());
+    }
+
     // ------------------------------------------------------------------ chemins
 
     public File resolve(String rel) throws IOException {

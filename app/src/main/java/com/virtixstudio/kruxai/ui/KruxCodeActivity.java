@@ -80,6 +80,7 @@ public class KruxCodeActivity extends AppCompatActivity {
           + "PATCH: chemin, puis un ou plusieurs blocs <<<<<<< CHERCHER / ======= / >>>>>>> REMPLACER, puis une ligne FIN ; "
           + "SUPPRIMER: chemin ; TERMINAL: commande (pwd, ls, cat, head, tail, grep, find, wc, tree, mkdir, touch, mv, cp, rm, echo avec > ou >>) ; "
           + "GITHUB: repos, ou clone proprietaire/depot, ou create nom, ou status, ou push message (un commit avec tout ce qui a changé). "
+          + "Pour une tâche de plus de deux étapes, commence ta réponse par un bloc PLAN: titre, puis une ligne « - [ ] étape » par étape, puis FIN (ce n'est pas une action : l'action suit dans la même réponse). Renvoie le plan à jour, avec « - [x] » pour les étapes terminées, à chaque étape finie. "
           + "Lis avant de modifier, préfère PATCH à ECRIRE pour un fichier existant, vérifie ton travail avec LIRE ou CHERCHER, "
           + "n'invente jamais un chemin. Quand tout est terminé, réponds par un court résumé SANS outil et SANS bloc de code.";
 
@@ -935,6 +936,8 @@ public class KruxCodeActivity extends AppCompatActivity {
         }
         requestSnap = null;
         codeToolsUsed = false;
+        planView = null;
+        autoAccept = false;
         if (undoAllRow != null) { log.removeView(undoAllRow); undoAllRow = null; }
         setBusy(true);
         agentStep(ask, "", 0);
@@ -1093,7 +1096,20 @@ public class KruxCodeActivity extends AppCompatActivity {
                     if (myRun != runId) return;
                     setBusy(false);
                     log.removeView(status);
-                    com.virtixstudio.kruxai.core.CodeTools.Call cc = com.virtixstudio.kruxai.core.CodeTools.parse(response);
+                    String resp0 = response;
+                    com.virtixstudio.kruxai.core.CodeTools.Plan plan = com.virtixstudio.kruxai.core.CodeTools.extractPlan(response);
+                    if (plan != null) {
+                        showPlan(plan.text);
+                        resp0 = plan.rest;
+                        if (resp0.isEmpty()) {
+                            if (step >= CODE_MAX_STEPS) { line("· " + CODE_MAX_STEPS + " étapes atteintes : écris « continue » pour poursuivre.", DIM); return; }
+                            setBusy(true);
+                            agentStep(ask, trimObs(observations + "PLAN affiché. Fais maintenant une action.\n\n", CODE_OBS_CHARS), step + 1);
+                            return;
+                        }
+                    }
+                    final String resp = resp0;
+                    com.virtixstudio.kruxai.core.CodeTools.Call cc = com.virtixstudio.kruxai.core.CodeTools.parse(resp);
                     if (cc != null && projectDir() == null && !cc.tool.equals("GITHUB")) cc = null;
                     if (cc != null) {
                         if (step >= CODE_MAX_STEPS) { line("· " + CODE_MAX_STEPS + " étapes atteintes : écris « continue » pour poursuivre.", DIM); return; }
@@ -1101,9 +1117,9 @@ public class KruxCodeActivity extends AppCompatActivity {
                         runCodeTool(cc, result -> { if (myRun == runId) agentStep(ask, trimObs(observations + result, CODE_OBS_CHARS), step + 1); });
                         return;
                     }
-                    if (codeToolsUsed && !(current != null && response != null && response.contains("<<<<<<< CHERCHER"))) { showFinal(response); return; }
-                    String act = (AgentPrefs.agentOn(KruxCodeActivity.this) && step < AgentPrefs.maxSteps(KruxCodeActivity.this)) ? actionOf(response) : null;
-                    if (act == null) { handleAnswer(response); return; }
+                    if (codeToolsUsed && !(current != null && resp != null && resp.contains("<<<<<<< CHERCHER"))) { showFinal(resp); return; }
+                    String act = (AgentPrefs.agentOn(KruxCodeActivity.this) && step < AgentPrefs.maxSteps(KruxCodeActivity.this)) ? actionOf(resp) : null;
+                    if (act == null) { handleAnswer(resp); return; }
                     setBusy(true);
                     runTool(act, result -> { if (myRun == runId) agentStep(ask, trimObs(observations + result), step + 1); });
                 });
@@ -1152,6 +1168,86 @@ public class KruxCodeActivity extends AppCompatActivity {
         });
         log.addView(b);
         scrollDown();
+    }
+
+    /** Plan affiché en bas du journal (remplacé à chaque mise à jour). */
+    private TextView planView;
+    /** « Tout accepter » : plus de question avant d'écrire pour le reste de la demande. */
+    private boolean autoAccept;
+
+    private void showPlan(String text) {
+        if (planView != null && planView.getParent() == log) log.removeView(planView);
+        planView = new TextView(this);
+        planView.setText(text);
+        planView.setTextColor(TXT);
+        planView.setTextSize(12);
+        planView.setTypeface(Typeface.MONOSPACE);
+        planView.setBackground(round(PANEL, 12));
+        planView.setPadding(px(12), px(8), px(12), px(8));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = px(4);
+        log.addView(planView, lp);
+        scrollDown();
+    }
+
+    /** Avant toute écriture de l'agent : le diff s'affiche, l'agent attend Accepter ou Refuser. */
+    private void askWrite(String name, String oldT, String newT, final Runnable ok, final Runnable no) {
+        if (isFinishing()) { no.run(); return; }
+        int[] n = new int[2];
+        CharSequence d = diffSpan(oldT, newT, n);
+        TextView body = new TextView(this);
+        body.setText(d);
+        body.setTypeface(Typeface.MONOSPACE);
+        body.setTextSize(11);
+        body.setTextColor(TXT);
+        body.setPadding(px(12), px(8), px(12), px(8));
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(PANEL);
+        sv.addView(body);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(name + "  +" + n[0] + " −" + n[1])
+                .setView(sv)
+                .setCancelable(false)
+                .setPositiveButton("Accepter", (dd, w) -> ok.run())
+                .setNeutralButton("Tout accepter", (dd, w) -> { autoAccept = true; ok.run(); })
+                .setNegativeButton("Refuser", (dd, w) -> no.run())
+                .show();
+    }
+
+    /** Diff coloré (lignes modifiées et 2 lignes autour) ; counts = {ajoutées, retirées}. */
+    private CharSequence diffSpan(String a, String b, int[] counts) {
+        ArrayList<String> ops = diff(a, b);
+        boolean[] show = new boolean[ops.size()];
+        for (int i = 0; i < ops.size(); i++) {
+            char c = ops.get(i).charAt(0);
+            if (c == ' ') continue;
+            if (c == '+') counts[0]++; else counts[1]++;
+            for (int k = Math.max(0, i - 2); k <= Math.min(ops.size() - 1, i + 2); k++) show[k] = true;
+        }
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        int shown = 0;
+        boolean gap = false;
+        for (int i = 0; i < ops.size(); i++) {
+            if (!show[i]) { gap = true; continue; }
+            if (shown >= MAX_DIFF_LINES) { sb.append("… (suite non affichée)\n"); break; }
+            if (gap && sb.length() > 0) sb.append("···\n");
+            gap = false;
+            String op = ops.get(i);
+            char c = op.charAt(0);
+            int start = sb.length();
+            sb.append(c == '+' ? "+ " : c == '-' ? "- " : "  ").append(op.substring(1)).append('\n');
+            if (c == '+') {
+                sb.setSpan(new BackgroundColorSpan(0x3328C76F), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new ForegroundColorSpan(GREEN), start, start + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else if (c == '-') {
+                sb.setSpan(new BackgroundColorSpan(0x33FF5C5C), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sb.setSpan(new ForegroundColorSpan(RED), start, start + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else {
+                sb.setSpan(new ForegroundColorSpan(DIM), start, start + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            shown++;
+        }
+        return sb;
     }
 
     private static String trimObs(String s, int max) {
@@ -1325,7 +1421,15 @@ public class KruxCodeActivity extends AppCompatActivity {
                 || (c.tool.equals("TERMINAL") && a.startsWith("rm"))
                 || (c.tool.equals("GITHUB") && (a.startsWith("push") || a.startsWith("create")));
         final Runnable proceed = () -> {
-            if (!confirm) { go.run(); return; }
+            if (!confirm) {
+                if (!autoAccept && dir != null && (c.tool.equals("ECRIRE") || c.tool.equals("PATCH"))) {
+                    String[] pv = null;
+                    try { pv = new com.virtixstudio.kruxai.core.CodeTools(dir).preview(c); } catch (Exception ignored) { }
+                    if (pv != null && !pv[0].equals(pv[1])) { askWrite(c.arg.trim(), pv[0], pv[1], go, refuse); return; }
+                }
+                go.run();
+                return;
+            }
             new android.app.AlertDialog.Builder(KruxCodeActivity.this)
                     .setTitle("Krux veut agir")
                     .setMessage(lbl)
