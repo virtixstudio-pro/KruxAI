@@ -1029,7 +1029,8 @@ private final ActivityResultLauncher<String[]> filePicker =
         if (ph == null) {
             ph = new ChatMessage("", false);
             messageList.add(ph);
-            if (chatAdapter != null) chatAdapter.notifyItemInserted(messageList.size() - 1);
+            &
+            updateWelcomePanel();
         }
         ph.setStreaming(false);
         ph.setWaiting(true);
