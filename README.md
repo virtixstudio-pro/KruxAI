@@ -7,6 +7,7 @@ Dépôt : `virtixstudio-pro/KruxAI`, branche `main`. Mise à jour du 29 novembre
 
 - Pas de fichier .patch : le code et les commandes sont donnés à coller dans Termux, par petites étapes pour économiser le quota.
 - Le README se met à jour par commandes `sed` ou `printf`, pas par patch (le README local diverge).
+- Le README.md doit toujours être mis à jour à chaque modification (fait, reste à faire, à tester), sans exception.
 - Ne recloner GitHub que si l'utilisateur dit « mise à jour ».
 - Ne jamais déplacer ni supprimer de fichiers ou de fonctionnalités sans son accord.
 - Rien n'est compilé en local (pas de SDK Android) : toujours le dire. Vérifications : `git apply --check` et `javac` (syntaxe seule). La vraie compilation se fait sur GitHub Actions (artefact `KruxAI-debug-apk`).
@@ -411,3 +412,6 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 
 ### À tester sur téléphone (un seul test, artefact KruxAI-debug-apk)
 Voix et test, ton sarcastique et son exception, demande « style WhatsApp », stockage, connexion GitHub (code à saisir) dans Krux Code, Refuser ce fichier, questions de création, accueil hors ligne.
+
+- [~] Krux Code : Accepter/Refuser avec diff avant écriture et plan visible (poussé, à tester sur téléphone).
+- [~] Sauvegarde en ligne : `CloudProjects` et `ProjectBackup` ajoutées dans `core/`, pas encore branchées (rien n appelle ces classes).
