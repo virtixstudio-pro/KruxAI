@@ -425,3 +425,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [~] Visuels dans le chat : bloc html du modèle affiché via un bouton « Voir le visuel » (`VisualViewer`, WebView sans réseau ni fichiers), consigne VISUELS dans `SystemPromptBuilder`. Pas compilé en local.
 
 - [~] Visuels dans la bulle : bloc html fermé affiché en direct (`VisualViewer.inline`, WebView sans réseau, hauteur auto 120-520 dp), liens Copier le code et Plein écran, « Visuel en préparation » pendant l écriture (`ChatAdapter.addVisual`). Pas compilé en local.
+
+- [~] Visuels dans la bulle : la carte de code reste affichée sous le visuel (Copier et Partager gardés). Pas compilé en local.

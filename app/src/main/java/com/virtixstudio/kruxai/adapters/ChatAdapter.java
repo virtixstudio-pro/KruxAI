@@ -446,7 +446,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                         addVisualPending(holder.messageContainer);
                     }
                 }
-                if (!visualShown) addCodeBlock(
+                addCodeBlock(
                         holder.messageContainer,
                         language,
                         fileName,
