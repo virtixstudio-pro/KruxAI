@@ -2374,7 +2374,7 @@ private final ActivityResultLauncher<String[]> filePicker =
                 .setMessage(shown + "\n\nCréations restantes cette semaine : " + (quota - used) + "/" + quota
                        )
                 .setNegativeButton("Annuler", null)
-                .setPositiveButton("Continuer", (d, w) -> showAppQuestions(desc, brief -> startAppBuild(fToken, brief)))
+                .setPositiveButton("Continuer", (d, w) -> QuestionFlow.start(this, desc, b1 -> startAppBuild(fToken, b1), d2 -> showAppQuestions(d2, b2 -> startAppBuild(fToken, b2)), () -> showAppQuestions(desc, b3 -> startAppBuild(fToken, b3))))
                 .show(), this);
     }
 
