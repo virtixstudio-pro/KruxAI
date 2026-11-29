@@ -159,7 +159,7 @@ public final class WebBuilder {
             + "PONT NATIF optionnel, toujours appelé avec ?. : window.Krux?.toast(texte), window.Krux?.share(texte), window.Krux?.copy(texte), window.Krux?.vibrate(ms) ; "
             + "l'affichage est bord à bord et les marges système sont déjà gérées ; la touche retour revient à l'écran précédent seulement si tu utilises history.pushState et l'événement popstate, sinon elle quitte l'app. "
             + "INTERDIT : eval, new Function, import() dynamique, dangerouslySetInnerHTML, innerHTML, document.write, balises script, chargement de code externe, "
-            + "imitation d'une banque, d'une marque ou d'un écran de connexion, surveillance cachée de personnes, collecte de données personnelles à leur insu, "
+            + "fausse banque ou faux écran de connexion pour piéger quelqu'un, reprise du nom ou du logo d'une marque (s'inspirer de l'organisation et des fonctions d'une app existante est permis), surveillance cachée de personnes, collecte de données personnelles à leur insu, "
             + "contenu adulte, jeux d'argent avec de l'argent réel. Réseau : fetch vers des adresses https uniquement, seulement si la demande l'exige. "
             + "AMBITION : une application complète, soignée et distinctive, pas une démo : plusieurs écrans avec une navigation claire, vraie logique métier, "
             + "états vides et messages d'erreur utiles, validation des saisies, textes réels (jamais de lorem ipsum), identité visuelle cohérente "

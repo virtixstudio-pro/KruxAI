@@ -26,6 +26,17 @@ public final class VoiceStyler {
     private static final float BASE_RATE = 1.04f;
     private static final float BASE_PITCH = 1.0f;
     private static final int MAX_CHUNK = 220;
+    public static float userRate = 1f;
+    public static float userPitch = 1f;
+    public static void load(android.content.Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences("krux_voice", 0);
+        userRate = p.getFloat("rate", 1f);
+        userPitch = p.getFloat("pitch", 1f);
+    }
+    public static void save(android.content.Context c, float rate, float pitch) {
+        userRate = rate; userPitch = pitch;
+        c.getSharedPreferences("krux_voice", 0).edit().putFloat("rate", rate).putFloat("pitch", pitch).apply();
+    }
 
     private static final Pattern EMOJI = Pattern.compile(
             "[\\x{1F000}-\\x{1FAFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{2600}-\\x{27BF}"
@@ -35,8 +46,8 @@ public final class VoiceStyler {
     public static void prepare(TextToSpeech tts, Locale locale) {
         if (tts == null) return;
         tts.setLanguage(locale);
-        tts.setSpeechRate(BASE_RATE);
-        tts.setPitch(BASE_PITCH);
+        tts.setSpeechRate(BASE_RATE * userRate);
+        tts.setPitch(BASE_PITCH * userPitch);
         if (Build.VERSION.SDK_INT < 21) return;
         try {
             Voice best = null;
@@ -106,15 +117,15 @@ public final class VoiceStyler {
             else if (c.endsWith("...") || c.endsWith("…")) { rate -= 0.06f; pause = 320; }
             else if (c.length() < 25) { rate += 0.02f; }
 
-            tts.setPitch(pitch);
-            tts.setSpeechRate(rate);
+            tts.setPitch(pitch * userPitch);
+            tts.setSpeechRate(rate * userRate);
             tts.speak(c, i == start ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, params(), id);
             if (!last && Build.VERSION.SDK_INT >= 21) {
                 tts.playSilentUtterance(pause, TextToSpeech.QUEUE_ADD, baseId + "#p" + i);
             }
         }
-        tts.setPitch(BASE_PITCH);
-        tts.setSpeechRate(BASE_RATE);
+        tts.setPitch(BASE_PITCH * userPitch);
+        tts.setSpeechRate(BASE_RATE * userRate);
     }
 
     private static Bundle params() { return new Bundle(); }

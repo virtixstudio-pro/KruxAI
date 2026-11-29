@@ -402,3 +402,6 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 3. [ ] Compiler sans IA (GithubClient + Actions) et lecture du log d'échec, 2 essais de correction.
 4. [ ] Mémoire de projet `KRUX.md`, résumé des anciens tours (quota).
 5. [ ] Création de comptes sur des sites par le navigateur de Krux (règles à définir : jamais de mot de passe saisi par l'IA).
+
+## Journal du 29/11/2026
+- [~] Ton sarcastique efficace (sauf si la personne est mal), inspiration d apps existantes permise (pas de nom ni logo, pas de faux écran de connexion), voix réglable dans Paramètres (VoiceSettings), non compilé.

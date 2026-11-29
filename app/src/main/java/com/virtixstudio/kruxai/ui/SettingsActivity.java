@@ -96,6 +96,7 @@ public class SettingsActivity extends AppCompatActivity {
         row(look, "Personnaliser l'app", "Fond d'écran et aperçu des bulles", false, () -> give(ACTION_CUSTOMIZE));
         row(look, "Langue", languageName(LanguageManager.getLanguage(this)), false,
             () -> LanguageManager.showLanguageDialog(this));
+        row(look, "Voix de Krux", "Vitesse, hauteur, test direct", false, () -> VoiceSettings.show(this));
 
         // ---- Capacités
         LinearLayout caps = section(root, "Capacités");
