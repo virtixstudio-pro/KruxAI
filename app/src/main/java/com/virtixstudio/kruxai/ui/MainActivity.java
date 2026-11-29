@@ -186,7 +186,7 @@ private final ActivityResultLauncher<String[]> filePicker =
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        &
+        super.onCreate(savedInstanceState);
         com.virtixstudio.kruxai.utils.VoiceStyler.load(this);
         android.util.Log.e("KRUX_BOOT", "BOOT 01: super.onCreate");
         setContentView(R.layout.activity_main);
