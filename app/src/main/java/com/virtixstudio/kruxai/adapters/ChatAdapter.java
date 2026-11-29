@@ -408,10 +408,12 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             ChatMessage m = messageList.get(k);
             if (m != null && m.isUser()) {
                 String t = m.getText() == null ? "" : m.getText().toLowerCase();
-                return t.matches("(?s).*(\\bcode\\b|\\bhtml\\b|source|script|\\bcss\\b|fichier|\\bjs\\b).*");
+                boolean chart = t.matches("(?s).*(graphique|graphe|chart|courbe|diagramme|histogramme|camembert|statistique|sch[eé]ma).*");
+                boolean code = t.matches("(?s).*(\\bcode\\b|\\bhtml\\b|source|script|\\bcss\\b|fichier|\\bjs\\b|site|page|app).*");
+                return !chart || code;
             }
         }
-        return false;
+        return true;
     }
 
     private void renderMessage(
