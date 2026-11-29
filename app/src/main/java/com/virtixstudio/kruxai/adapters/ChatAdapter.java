@@ -452,16 +452,15 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     fileName = extractFileNameFromCode(code);
                 }
 
-                boolean visualShown = false;
-                if ("html".equalsIgnoreCase(language) && code.contains("<")) {
-                    visualShown = true;
+                boolean isVisuel = "visuel".equalsIgnoreCase(language);
+                if (isVisuel || ("html".equalsIgnoreCase(language) && code.contains("<"))) {
                     if (i < lines.size()) {
                         addVisual(holder.messageContainer, code);
                     } else {
                         addVisualPending(holder.messageContainer);
                     }
                 }
-                if (!visualShown || userAskedForCode(holder)) {
+                if (!isVisuel) {
                     addCodeBlock(holder.messageContainer, language, fileName, code);
                 }
 
