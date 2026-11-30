@@ -426,10 +426,28 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 
 - [~] Studio : modèle choisi par rôle (développeur Codestral, testeur Flash), code envoyé en correction jusqu a 60000 caractères, relecture du code après un test réussi (`reviewBuild`). Pas compilé en local.
 
-- [~] Globe d accueil : Lune en orbite (derrière puis devant) et étoiles scintillantes (`WelcomeGlobeView.drawMoon`, `drawStars`). Pas compilé en local.
+- [~] Globe d accueil refait en points fixes (voir le journal du 01/12/2026) : Lune, étoiles et satellite retirés. Pas encore vu sur téléphone.
 
 - [~] Visuels dans le chat : bloc html du modèle affiché via un bouton « Voir le visuel » (`VisualViewer`, WebView sans réseau ni fichiers), consigne VISUELS dans `SystemPromptBuilder`. Pas compilé en local.
 
 - [~] Visuels dans la bulle : bloc html fermé affiché en direct (`VisualViewer.inline`, WebView sans réseau, hauteur auto 120-520 dp), liens Copier le code et Plein écran, « Visuel en préparation » pendant l écriture (`ChatAdapter.addVisual`). Pas compilé en local.
 
 - [~] Visuels dans la bulle : la carte de code reste affichée sous le visuel (Copier et Partager gardés). Pas compilé en local.
+
+## Journal du 01/12/2026
+
+### Fait (poussé, à tester sur téléphone)
+- [~] Globe d accueil refait (`WelcomeGlobeView`) : points précalculés, continents verts fixes, rotation lente. Corrige les continents instables (les points de la face cachée étaient ramenés sur le bord). Le premier build a échoué à cause de méthodes en double dans le fichier, réparé par « Fix globe: doublons ».
+- [~] Écran Stockage (`StorageSettings`) : jauge d utilisation, une ligne par projet avec corbeille, couleurs du thème. Le quota de 20 Mo est toujours écrit en dur.
+- [~] Voix de Krux (`VoiceSettings`) : carte aux couleurs du thème, valeur de la vitesse et de la hauteur affichée en direct.
+- [~] Patch « GitHub partout » commité : `GithubAccess`, `GithubLoop`, `GithubConnect`.
+- Mode Live (`LiveActivity`) inchangé : un essai de refonte a été annulé, la demande portait sur les réglages de voix.
+
+### Reste à faire, dans l'ordre
+1. Vérifier le build CI du dernier push, puis voir les trois écrans sur téléphone et ajuster d après les captures.
+2. Boucle automatique dans Krux : pousser, lire les lignes `error:` du build, corriger, relancer (3 essais maximum). À brancher sur `GithubLoop`, dont le fonctionnement n a pas encore été relu.
+3. Rendre Krux plus économe : lire avant d écrire (chercher puis lire quelques lignes), petites modifications plutôt que des fichiers entiers, compiler avant de livrer, résumé du projet.
+
+### Méthode de travail
+- Pas de fichiers `.patch` : commandes courtes à coller dans Termux, sans gros `cat`, pour économiser le quota.
+- Les commandes à coller ne doivent pas se relancer deux fois : celle du globe avait dupliqué du code.
