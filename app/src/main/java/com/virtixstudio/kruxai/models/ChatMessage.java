@@ -149,6 +149,13 @@ public class ChatMessage {
 
     public void setStopped(boolean stopped) { this.stopped = stopped; }
 
+    /** Création d'app : ni le message qui la lance ni la bulle de progression n'affichent copier, partager, avis. */
+    private boolean hideActions;
+
+    public boolean isHideActions() { return hideActions; }
+
+    public void setHideActions(boolean hideActions) { this.hideActions = hideActions; }
+
     public boolean isStreaming() {
         return streaming;
     }

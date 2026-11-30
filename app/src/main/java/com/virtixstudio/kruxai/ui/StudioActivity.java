@@ -454,24 +454,31 @@ public class StudioActivity extends AppCompatActivity {
         scrollDown();
     }
 
-    /** Remplit la bulle : texte normal, et blocs ``` affichés en police fixe sur fond sombre, défilables. */
+    private io.noties.markwon.Markwon markdown;
+
+    /** Remplit la bulle : texte en Markdown léger, et blocs ``` en police fixe aux couleurs du thème, défilables. */
     private void fillBody(LinearLayout bubble, String text, int maxW) {
         String[] parts = text.split("```", -1);
         for (int i = 0; i < parts.length; i++) {
             boolean code = i % 2 == 1; // un bloc non refermé (écriture en cours) reste du code
             String seg = parts[i];
             if (code) {
+                String lang = "";
                 int nl = seg.indexOf('\n');
-                if (nl >= 0 && nl < 16 && !seg.substring(0, nl).contains(" ")) seg = seg.substring(nl + 1);
+                if (nl >= 0 && nl < 16 && !seg.substring(0, nl).contains(" ")) {
+                    lang = seg.substring(0, nl).trim();
+                    seg = seg.substring(nl + 1);
+                }
                 seg = seg.replaceAll("\\s+$", "");
                 TextView c = new TextView(this);
-                c.setText(seg);
+                // Mêmes couleurs que le chat principal : fond, texte et coloration suivent le thème choisi.
+                c.setText(com.virtixstudio.kruxai.utils.SyntaxHighlighter.highlight(seg, lang, KruxTheme.codePalette(this)));
                 c.setTypeface(Typeface.MONOSPACE);
                 c.setTextSize(12);
-                c.setTextColor(Color.parseColor("#E6E6F0"));
+                c.setTextColor(KruxTheme.codeText(this));
                 c.setTextIsSelectable(true);
                 c.setPadding(dp(12), dp(10), dp(12), dp(10));
-                GradientDrawable cb = box(Color.parseColor("#15161F"), 10);
+                GradientDrawable cb = box(KruxTheme.codeBg(this), 10);
                 android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
                 hs.setBackground(cb);
                 hs.setHorizontalScrollBarEnabled(false);
@@ -483,9 +490,12 @@ public class StudioActivity extends AppCompatActivity {
                 seg = seg.trim();
                 if (seg.isEmpty()) continue;
                 TextView t = label(seg, 15, false, "text");
-                t.setTextIsSelectable(true);
                 t.setLineSpacing(0, 1.12f);
                 t.setMaxWidth(maxW);
+                // Markdown léger (gras, italique, code en ligne, listes, titres), comme dans le chat principal.
+                if (markdown == null) markdown = io.noties.markwon.Markwon.create(this);
+                try { markdown.setMarkdown(t, seg); } catch (RuntimeException e) { t.setText(seg); }
+                t.setTextIsSelectable(true);
                 bubble.addView(t);
             }
         }

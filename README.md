@@ -75,6 +75,7 @@ Légende : [ ] à faire, [~] en cours, [x] fait. Un patch à la fois, README mis
 8. [ ] **Sélecteur de modèles plus agréable** : petite fenêtre compacte qui se déroule comme un parchemin, au lieu d'un grand carré plein écran ; liste qui défile car il y a plus de modèles à afficher ; couleurs du thème, badge PETIT/GRAND, description courte (`showKruxModelSelector`). Couleurs du thème suivies (patch `theme-blanc-lisible`) ; reste le format parchemin.
 - [ ] **Thème Blanc, fin de couverture** : blancs et fonds sombres encore codés en dur dans `activity_privacy`, `activity_studio`, `activity_signup`, `activity_auth_welcome` (layouts) et dans le bloc d'aperçu des bulles de `MainActivity` (vers la ligne 3570, à vérifier s'il sert encore). Demander une capture d'un écran resté cassé.
 - [x] **Splash** : supprimé le 29/11, démarrage direct vers l'accueil ou la connexion.
+- [~] **Actions masquées pendant une création d'app** : ni le message qui lance la création ni la bulle de progression n'affichent copier, partager, télécharger, lecture, avis (patch `actions-creation-app`, à tester). Le drapeau n'est pas enregistré : en rouvrant la conversation, le message d'introduction retrouve ses actions.
 - [ ] **TTS : Live et bulle flottante** : `LiveActivity` et `FloatingKruxService` ont leur propre `TextToSpeech` (arrêt seulement, pas de reprise). Vérifier si le même défaut de pause existe.
 
 ### 2. Création d'apps
@@ -421,6 +422,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [~] Sauvegarde en ligne : `CloudProjects` et `ProjectBackup` ajoutées dans `core/`, pas encore branchées (rien n appelle ces classes).
 
 - [~] Studio : blocs de code repliés à 6 lignes avec Voir/Réduire (`StudioActivity.fillBody`, pas compilé en local).
+- [~] Studio : messages de l'équipe en Markdown léger (Markwon : gras, listes, titres, code en ligne) et blocs de code aux couleurs du thème avec coloration (`KruxTheme.codeBg/codeText/codePalette`, `SyntaxHighlighter`), patch `studio-affichage-pro`, à tester. Restent en dur : couleurs de statut vert/rouge des pastilles et des bulles de test.
 
 - [~] Studio : modèle choisi par rôle (développeur Codestral, testeur Flash), code envoyé en correction jusqu a 60000 caractères, relecture du code après un test réussi (`reviewBuild`). Pas compilé en local.
 

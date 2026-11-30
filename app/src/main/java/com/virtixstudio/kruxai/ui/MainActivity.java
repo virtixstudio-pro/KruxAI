@@ -1928,6 +1928,7 @@ private final ActivityResultLauncher<String[]> filePicker =
                         cleanResponse = "Je lance la création de ton application.";
                     }
                     if (!appDesc.isEmpty()) {
+                        aiMessage.setHideActions(true); // pas d'actions sous le message qui lance la création
                         runOnUiThread(() -> autoCreateApp(appDesc));
                     }
                 }
@@ -2688,7 +2689,8 @@ private final ActivityResultLauncher<String[]> filePicker =
     private void runAppBuild(String token, String desc) {
         final com.virtixstudio.kruxai.builder.BuildProgress progress = new com.virtixstudio.kruxai.builder.BuildProgress();
         final ChatMessage bubble = new ChatMessage(progress.render(), false);
-        bubble.setStreaming(true); // copier, partager, avis : seulement une fois l'app terminée
+        bubble.setStreaming(true);
+        bubble.setHideActions(true); // copier, partager, avis : jamais sur la bulle de création d'app
         if (rvChat.getItemAnimator() instanceof androidx.recyclerview.widget.SimpleItemAnimator)
             ((androidx.recyclerview.widget.SimpleItemAnimator) rvChat.getItemAnimator()).setSupportsChangeAnimations(false);
         runOnUiThread(() -> {
