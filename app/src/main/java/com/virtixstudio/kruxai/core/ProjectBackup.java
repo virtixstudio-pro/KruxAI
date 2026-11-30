@@ -26,7 +26,7 @@ import java.util.zip.ZipOutputStream;
 public final class ProjectBackup {
 
     /** Total maximum de projets sauvegardés par compte (taille compressée). */
-    public static final long MAX_ZIP = 20L * 1024 * 1024;
+    public static final long MAX_ZIP = 10L * 1024 * 1024;
     public static final int PART = 1024 * 1024;
     static final String PREFIX = "prj/";
 

@@ -123,6 +123,65 @@ public class KruxCodeActivity extends AppCompatActivity {
     private int accent;
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        cloudBackup(false);
+    }
+
+    private volatile boolean cloudBusy;
+
+    /** Envoie dans le cloud du compte les projets modifiés (10 Mo max). Silencieux si rien n'a changé. */
+    private void cloudBackup(final boolean say) {
+        final com.google.firebase.auth.FirebaseUser u = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (cloudBusy || !com.virtixstudio.kruxai.core.CloudProjects.available(u)) return;
+        cloudBusy = true;
+        new Thread(() -> {
+            String err = null;
+            int sent = 0;
+            try {
+                com.virtixstudio.kruxai.core.ProjectBackup.Remote r = com.virtixstudio.kruxai.core.CloudProjects.remote(u);
+                for (File pd : projects.list()) {
+                    try {
+                        String m = com.virtixstudio.kruxai.core.ProjectBackup.backup(r, pd);
+                        if (m.startsWith("envoyé")) sent++;
+                    } catch (Exception e) {
+                        if (err == null) err = pd.getName() + " : " + e.getMessage();
+                    }
+                }
+            } catch (Exception e) {
+                err = e.getMessage();
+            }
+            cloudBusy = false;
+            final String fe = err;
+            final int fs = sent;
+            if (isDestroyed() || (!say && fe == null)) return;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (fe != null) line("· cloud : " + fe, RED);
+                else if (fs > 0) line("· cloud : " + fs + (fs > 1 ? " projets sauvegardés" : " projet sauvegardé"), DIM);
+            });
+        }).start();
+    }
+
+    /** Remet sur le téléphone les projets du compte qui n'y sont plus (après reconnexion ou réinstallation). */
+    private void cloudRestore() {
+        final com.google.firebase.auth.FirebaseUser u = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (!com.virtixstudio.kruxai.core.CloudProjects.available(u)) return;
+        new Thread(() -> {
+            try {
+                final com.virtixstudio.kruxai.core.ProjectBackup.Restored res = com.virtixstudio.kruxai.core.ProjectBackup.restoreMissing(
+                        com.virtixstudio.kruxai.core.CloudProjects.remote(u), projects);
+                if (res.names.isEmpty() && res.error == null) return;
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    if (!res.names.isEmpty()) line("· cloud : " + res.names.size() + " projet(s) récupéré(s) : " + android.text.TextUtils.join(", ", res.names), DIM);
+                    if (res.error != null) line("· cloud : " + res.error, RED);
+                });
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
+    @Override
     protected void onDestroy() {
         if (web != null) { try { web.destroy(); } catch (Exception ignored) { } }
         super.onDestroy();
@@ -274,6 +333,7 @@ public class KruxCodeActivity extends AppCompatActivity {
         if (wanted != null) openFile(resolveKey(wanted));
         String proj = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_PROJECT);
         if (proj != null) { File pd = projects.resolveRel(proj); if (pd != null && pd.isDirectory()) browse(pd); }
+        cloudRestore();
     }
 
     // ------------------------------------------------------------------ fichiers : onglet Fichiers ou projet importé
@@ -1519,6 +1579,7 @@ public class KruxCodeActivity extends AppCompatActivity {
     private void showFinal(String response) {
         String r = response == null ? "" : response.replaceAll("(?s)<REFLEXION>.*?</REFLEXION>", "").trim();
         line(r.isEmpty() ? "Terminé." : r, TXT);
+        cloudBackup(true);
     }
 
     private void handleAnswer(String response) {

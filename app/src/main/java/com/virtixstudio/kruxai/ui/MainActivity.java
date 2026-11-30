@@ -871,6 +871,25 @@ private final ActivityResultLauncher<String[]> filePicker =
      * Mémoire automatique : retient ce que l'utilisateur dit de lui et oublie ce qu'il demande d'oublier,
      * sans dépendre du modèle. Les sujets sensibles ne sont jamais retenus.
      */
+    /** Accès GitHub du chat : connexion et confirmation sur le fil principal. */
+    private com.virtixstudio.kruxai.core.GithubLoop.Host githubHost() {
+        return new com.virtixstudio.kruxai.core.GithubLoop.Host() {
+            @Override public android.content.Context context() { return getApplicationContext(); }
+            @Override public void connect(final Runnable then, final Runnable cancel) {
+                runOnUiThread(() -> GithubConnect.show(MainActivity.this, then, cancel));
+            }
+            @Override public void confirm(final String label, final Runnable ok, final Runnable no) {
+                runOnUiThread(() -> new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Krux veut agir")
+                        .setMessage(label)
+                        .setCancelable(false)
+                        .setPositiveButton("Autoriser", (dd, w) -> ok.run())
+                        .setNegativeButton("Refuser", (dd, w) -> no.run())
+                        .show());
+            }
+        };
+    }
+
     private void handleMemoryCommands(String prompt) {
         try {
             final java.util.List<com.virtixstudio.kruxai.utils.MemoryBook.Entry> before = memoryRepo.all();
@@ -2118,16 +2137,20 @@ private final ActivityResultLauncher<String[]> filePicker =
         final com.virtixstudio.kruxai.core.Reflection.Ready ready =
                 guidance -> {
                     if (ApiClient.wasCancelled()) return;
-                    final String fullSystem = systemPrompt + guidance;
+                    final boolean gh = com.virtixstudio.kruxai.core.GithubLoop.wants(userPrompt);
+                    final String fullSystem = systemPrompt + guidance + (gh ? com.virtixstudio.kruxai.core.GithubLoop.PROMPT : "");
                     final String fullUser = promptWithContext.toString();
                     // Demande de fond (consignes non vides) : la réponse est relue avant d'être livrée.
-                    final ApiClient.ApiCallback target = guidance.isEmpty()
+                    final ApiClient.ApiCallback target0 = guidance.isEmpty()
                             ? kruxCallback
                             : com.virtixstudio.kruxai.core.AnswerCheck.wrap(kruxCallback, selectedKruxModel, fullSystem, fullUser,
                                     new com.virtixstudio.kruxai.core.AnswerCheck.Hook() {
                                         @Override public void onChecking() { }
                                         @Override public void onRevising() { }
                                     });
+                    final ApiClient.ApiCallback target = gh
+                            ? com.virtixstudio.kruxai.core.GithubLoop.wrap(target0, githubHost(), selectedKruxModel, fullSystem, fullUser)
+                            : target0;
                     if (withImage) ApiClient.attachNextImages(imagesB64);
                     ApiClient.sendRequest(selectedKruxModel, fullSystem, fullUser, target);
                 };

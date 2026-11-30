@@ -270,8 +270,8 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 7. `projets-fichiers-krux-code` : projets visibles dans Fichiers, navigateur et édition dans Krux Code, nouveaux fichiers créés dans le projet (après le 6).
 
 ### Reste à faire, dans l'ordre
-1. [ ] Écran de stockage dans les quotas : « Stockage X / 20 Mo » et bouton **Libérer de l'espace** (liste des projets par taille, suppression). Où se trouve l'écran des quotas : à préciser.
-2. [ ] Sauvegarde en ligne liée au compte (les projets reviennent après reconnexion) : D1 (5 Go gratuits), un projet compressé en morceaux d'environ 1 Mo, seuls les fichiers modifiés renvoyés. 20 Mo par compte, compté sur la taille compressée. Dépend du Worker Cloudflare déployé (token bloqué). Pas KV (1000 écritures par jour pour tout le compte).
+1. [ ] Écran de stockage dans les quotas : « Stockage X / 10 Mo » et bouton **Libérer de l'espace** (liste des projets par taille, suppression). Où se trouve l'écran des quotas : à préciser.
+2. [ ] Sauvegarde en ligne liée au compte (les projets reviennent après reconnexion) : D1 (5 Go gratuits), un projet compressé en morceaux d'environ 1 Mo, seuls les fichiers modifiés renvoyés. 10 Mo par compte, compté sur la taille compressée. Dépend du Worker Cloudflare déployé (token bloqué). Pas KV (1000 écritures par jour pour tout le compte).
 3. [ ] Krux Code : compiler un projet importé sans IA (circuit `GithubClient` : createRepo, putFile base64, dispatch, waitRun, downloadApk ; workflow `build.yml` Gradle à fournir si le zip n'en a pas). Puis clonage de dépôts et commandes.
 4. [ ] Bouton « Réessayer » dans la barre d'actions ; tableaux à refaire ; consignes de design dans le prompt des sites générés.
 5. [ ] Proxy Cloudflare, retrait des clés de l'APK, puis révocation des clés.
@@ -399,7 +399,7 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 - [~] Ton de Krux : sarcastique mais efficace, sans sarcasme si la personne est stressée ou parle d'un vrai problème (`SystemPromptBuilder`).
 - [~] Inspiration d'apps existantes permise (organisation, écrans, fonctions). Interdits : nom ou logo d'une marque, faux écran de connexion ou fausse banque, espionnage (`SystemPromptBuilder`, `WebBuilder`).
 - [~] Voix de Krux : Paramètres > Voix de Krux (`VoiceSettings`, `VoiceStyler.load/save`), vitesse, hauteur, bouton Tester.
-- [~] Stockage : Paramètres > Mes données > Stockage (`StorageSettings`), « X / 20 Mo », suppression par projet ou fichier.
+- [~] Stockage : Paramètres > Mes données > Stockage (`StorageSettings`), « X / 10 Mo », suppression par projet ou fichier.
 - [~] Connexion GitHub sans jeton : Device Flow (`GithubDeviceFlow`), OAuth App « Krux by Virtix Studio », Client ID public dans `krux_config.json` (`github_client_id`), sans secret. Repli sur le dialogue de jeton si absent. Scope `repo`.
 - [~] Krux Code : bouton « Refuser ce fichier » sous chaque ECRIRE ou PATCH (`addUndoFile`), l'agent n'est pas mis en pause. Règles COMPTES ET FORMULAIRES dans le prompt : jamais de mot de passe ni de code saisi par Krux, arrêt devant un captcha, accord avant l'envoi d'une inscription.
 - [~] Questions avant la création d'une app : posées par Krux, une par écran, cases ou réponse libre (`QuestionFlow`), repli sur l'ancien panneau (`showAppQuestions`), lien « Icône et base de données… ».
@@ -409,7 +409,7 @@ Ordre d'application : editeur-photo, capacites-agent, krux-code-edition-ciblee, 
 ### Reste à faire, dans l'ordre
 1. [ ] Proxy Cloudflare : retirer les clés de l'APK, puis révoquer et renouveler toutes les clés. Pas d'APK public avant.
 2. [ ] Krux Code : Accepter/Refuser avant écriture (agent en pause, diff affiché), plan visible, compiler sans IA, `KRUX.md` par projet, confirmation à l'écran avant l'envoi d'un formulaire.
-3. [ ] Sauvegarde en ligne liée au compte (D1, 20 Mo).
+3. [ ] Sauvegarde en ligne liée au compte (D1, 10 Mo).
 4. [ ] Interface : recherche des messages, Paramètres (hiérarchie, ligne Mes apps en double, accessibilité), icônes violettes du thème Blanc, bouton Réessayer, tableaux, extrait de la demande dans les bulles « Hors connexion ».
 5. [ ] Apps générées : consignes de design des sites, aperçu (script du head, CDN et polices).
 6. [ ] Idées retenues : app par lien sans APK (Cloudflare), capture d'écran vers app, test automatique par Krux, remix en un tap, historique des versions.
