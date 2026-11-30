@@ -140,30 +140,4 @@ public class WelcomeGlobeView extends View {
         }
         PTS = n;
     }
-    private static boolean inside(double lon, double lat, double[][] p) {
-        boolean in = false;
-        for (int i = 0, j = p.length - 1; i < p.length; j = i++)
-            if ((p[i][1] > lat) != (p[j][1] > lat) && lon < (p[j][0] - p[i][0]) * (lat - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) in = !in;
-        return in;
-    }
-
-    private static int PTS;
-    private static double[] SIN_LAT, COS_LAT, SIN_LON, COS_LON;
-
-    private static synchronized void ensurePoints() {
-        if (SIN_LAT != null) return;
-        double[] la = new double[4000], lo = new double[4000];
-        int n = 0;
-        for (double lat = -80; lat <= 80; lat += 3.4) {
-            double ls = 3.4 / Math.max(0.2, Math.cos(Math.toRadians(lat)));
-            for (double lon = -180; lon < 180 && n < 4000; lon += ls)
-                for (double[][] poly : LAND) if (inside(lon, lat, poly)) { la[n] = lat; lo[n++] = lon; break; }
-        }
-        SIN_LAT = new double[n]; COS_LAT = new double[n]; SIN_LON = new double[n]; COS_LON = new double[n];
-        for (int i = 0; i < n; i++) {
-            SIN_LAT[i] = Math.sin(Math.toRadians(la[i])); COS_LAT[i] = Math.cos(Math.toRadians(la[i]));
-            SIN_LON[i] = Math.sin(Math.toRadians(lo[i])); COS_LON[i] = Math.cos(Math.toRadians(lo[i]));
-        }
-        PTS = n;
-    }
 }
