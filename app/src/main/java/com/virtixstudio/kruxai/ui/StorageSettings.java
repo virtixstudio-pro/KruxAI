@@ -15,7 +15,7 @@ import java.util.*;
 
 /** Fenêtre « Stockage » : jauge, projets et fichiers par taille, suppression sur confirmation. */
 public final class StorageSettings {
-    private static final long QUOTA = 20L * 1024 * 1024;
+    private static final long QUOTA = 10L * 1024 * 1024;
     private StorageSettings() {}
 
     private static int dp(Context c, int v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }

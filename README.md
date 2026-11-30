@@ -438,7 +438,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 
 ### Fait (poussé, à tester sur téléphone)
 - [~] Globe d accueil refait (`WelcomeGlobeView`) : points précalculés, continents verts fixes, rotation lente. Corrige les continents instables (les points de la face cachée étaient ramenés sur le bord). Le premier build a échoué à cause de méthodes en double dans le fichier, réparé par « Fix globe: doublons ».
-- [~] Écran Stockage (`StorageSettings`) : jauge d utilisation, une ligne par projet avec corbeille, couleurs du thème. Le quota de 20 Mo est toujours écrit en dur.
+- [~] Écran Stockage (`StorageSettings`) : jauge d utilisation, une ligne par projet avec corbeille, couleurs du thème. Le quota de 10 Mo est écrit en dur.
 - [~] Voix de Krux (`VoiceSettings`) : carte aux couleurs du thème, valeur de la vitesse et de la hauteur affichée en direct.
 - [~] Patch « GitHub partout » commité : `GithubAccess`, `GithubLoop`, `GithubConnect`.
 - Mode Live (`LiveActivity`) inchangé : un essai de refonte a été annulé, la demande portait sur les réglages de voix.
