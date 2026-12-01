@@ -224,11 +224,11 @@ public class SettingsActivity extends AppCompatActivity {
         r.addView(col, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         if (onClick != null) {
-            TextView chevron = new TextView(this);
-            chevron.setText("›");
-            chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-            chevron.setTextColor(text2);
-            r.addView(chevron);
+            android.widget.ImageView chevron = new android.widget.ImageView(this);
+            chevron.setImageResource(com.virtixstudio.kruxai.R.drawable.ic_chevron_right);
+            chevron.setColorFilter(text2);
+            chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            r.addView(chevron, new LinearLayout.LayoutParams(dp(24), dp(24)));
             r.setClickable(true);
             r.setFocusable(true);
             r.setOnClickListener(v -> onClick.run());

@@ -451,3 +451,13 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 ### Méthode de travail
 - Pas de fichiers `.patch` : commandes courtes à coller dans Termux, sans gros `cat`, pour économiser le quota.
 - Les commandes à coller ne doivent pas se relancer deux fois : celle du globe avait dupliqué du code.
+
+## Journal du 01/12/2026 (Paramètres)
+
+### Fait (pas encore compilé ni testé sur téléphone)
+- [~] Écran Paramètres (`SettingsActivity`) : chevron « › » (caractère texte) remplacé par l'icône vectorielle `ic_chevron_right`.
+
+### Reste à faire, dans l'ordre
+1. Icône vectorielle à gauche de chaque ligne de `row()`.
+2. Section Accessibilité : contraste élevé, taille du texte, réduire les animations.
+3. Contrastes noir/blanc et blanc/noir sur tout l'écran.
