@@ -104,6 +104,7 @@
         </service>
         <activity android:name=".live.LiveActivity" android:exported="false" android:screenOrientation="portrait" android:theme="@style/Theme.Krux" />
 
+        <activity android:name=".CrashActivity" android:exported="false" android:process=":crash" />
     </application>
 
 </manifest>

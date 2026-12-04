@@ -9,6 +9,7 @@ public class KruxApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        CrashReporter.install(this);
         KruxTheme.syncNightMode(this);
     }
 }
