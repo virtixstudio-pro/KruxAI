@@ -166,6 +166,34 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/navTools"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <ImageView android:tag="krux:text2"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="14dp"
+            android:src="@drawable/ic_line_tools"
+            android:tint="#B9AFCB" />
+
+        <TextView android:tag="krux:text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Outils"
+            android:textColor="#FAF7FF"
+            android:textSize="15sp" />
+
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/navKruxCode"
         android:layout_width="match_parent"
         android:layout_height="48dp"

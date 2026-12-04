@@ -461,3 +461,21 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 1. Icône vectorielle à gauche de chaque ligne de `row()`.
 2. Section Accessibilité : contraste élevé, taille du texte, réduire les animations.
 3. Contrastes noir/blanc et blanc/noir sur tout l'écran.
+
+- 02/12/2026 : visuel teaser Facebook v2 (krux-teaser-2.png) avec capture réelle, aucun code modifié.
+
+- 02/12/2026 : visuel teaser Facebook (krux-teaser.png) créé pour la pub avant lancement, aucun code modifié.
+11. KruxAI : remplacer tous les emoji par des SVG « pro », hiérarchie visuelle claire, contrastes noir/blanc et blanc/noir vérifiés.
+12. KruxAI, reste à faire : écran Paramètres, accessibilité, contrastes.
+
+## Règles de travail
+1. Économe en quota : jamais de gros `cat`. On lit avec `grep -n`, `sed -n 'A,Bp'`, `wc -l`, toujours suivis de `| cut -c1-120 | head`.
+2. Modifications : `sed -i` ciblé ou petits fichiers créés avec `cat > fichier <<'EOF'`. Jamais de patch. Avant chaque `sed`, vérifier l'ancre avec `grep -c` (doit afficher 1).
+3. Un seul bloc de commandes à la fois. On attend « ok » avant le suivant.
+4. Après chaque modification : mettre à jour le README.md, puis `git add -A && git commit -qm "..." && git push origin main`.
+5. Travail à deux : toujours `git pull --rebase origin main` avant de commencer et avant de pousser.
+6. Build uniquement par GitHub Actions. `gh run list -L 1` une seule fois (pas de `gh run watch`). Si rouge : `gh run view $(gh run list -L 1 --json databaseId -q '.[0].databaseId') --log-failed | grep "error:" | cut -c1-140 | head -6`.
+7. Test local : `javac` dans ~/jt (pas de /tmp sous Termux). Les erreurs « package R does not exist » sont normales hors build Android.
+8. Design : un seul style, palette et dimensions dans un seul endroit (colors.xml et Ui.java). Pas de couleurs vives en dur. Pas d'emoji : des icônes vectorielles (SVG) cohérentes. On copie les idées des autres apps, jamais leurs icônes ni leur code.
+9. Fiabilité : on ne déclare pas « c'est fini » avant que le build soit vert. Claude lit le code, pas l'écran : le rendu se vérifie sur le téléphone.
+10. Data : clones, APK, images et mises à jour uniquement en Wi-Fi.

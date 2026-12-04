@@ -434,6 +434,7 @@ private final ActivityResultLauncher<String[]> filePicker =
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(android.text.Editable e) { refreshSendIcon(); }
         });
+        AtMenu.attach(this, etInput);
         refreshSendIcon();
         btnMic.setOnClickListener(v -> toggleVoiceRecognition());
         if (btnStopMic != null) btnStopMic.setOnClickListener(v -> toggleVoiceRecognition());
@@ -4323,6 +4324,13 @@ private final ActivityResultLauncher<String[]> filePicker =
             navFiles.setOnClickListener(v -> {
                 drawerLayout.closeDrawer(GravityCompat.START);
                 startActivity(new Intent(MainActivity.this, FilesActivity.class));
+            });
+        }
+        View navTools = findViewById(R.id.navTools);
+        if (navTools != null) {
+            navTools.setOnClickListener(v -> {
+                drawerLayout.closeDrawer(GravityCompat.START);
+                startActivity(new Intent(MainActivity.this, ToolsActivity.class));
             });
         }
         View navKruxCode = findViewById(R.id.navKruxCode);
