@@ -101,27 +101,36 @@ public class ToolsActivity extends AppCompatActivity {
 
     private void render() {
         list.removeAllViews();
-        final boolean gh = githubConnected();
-        list.addView(card(R.drawable.ic_github, "GitHub",
-                gh ? "Connecté. Krux peut lire tes dépôts et pousser du code." : "Non connecté. Dépôts, fichiers, commits.",
-                gh ? "Déconnecter" : "Connecter", () -> {
-                    if (gh) {
-                        GithubAccess.tokenFile(this).delete();
-                        Toast.makeText(this, "GitHub déconnecté", Toast.LENGTH_SHORT).show();
-                        render();
-                    } else {
-                        GithubConnect.show(this, this::render, this::render);
-                    }
-                }));
-        list.addView(card(R.drawable.ic_line_code, "Krux Code",
-                "Agent façon terminal : projets, fichiers, GitHub.", "Ouvrir",
-                () -> startActivity(new Intent(this, KruxCodeActivity.class))));
-        list.addView(card(R.drawable.ic_line_folder, "Fichiers",
-                "Les fichiers de travail que Krux peut lire et modifier.", "Ouvrir",
-                () -> startActivity(new Intent(this, FilesActivity.class))));
-        list.addView(card(R.drawable.ic_globe, "Navigateur",
-                "Ouvrir un site et en lire le texte.", "Bientôt", () ->
-                Toast.makeText(this, "Le navigateur arrive dans un prochain patch", Toast.LENGTH_SHORT).show()));
+        for (final com.virtixstudio.kruxai.tools.Tool t : com.virtixstudio.kruxai.tools.ToolRegistry.all()) {
+            if (t.call() == null) {
+                list.addView(card(t.icon(), t.label(), t.desc(), t.actionLabel(), () -> t.open(this)));
+                continue;
+            }
+            final boolean on = t.connected(this);
+            list.addView(card(t.icon(), t.label(),
+                    (on ? "Connecté. " : "Non connecté. ") + t.desc(),
+                    on ? "Déconnecter" : "Connecter", () -> {
+                        if (on) {
+                            t.disconnect(this);
+                            Toast.makeText(this, t.label() + " déconnecté", Toast.LENGTH_SHORT).show();
+                            render();
+                        } else {
+                            t.connect(this, this::render, this::render);
+                        }
+                    }));
+            if (on) list.addView(defaultSwitch(t));
+        }
+    }
+
+    private View defaultSwitch(final com.virtixstudio.kruxai.tools.Tool t) {
+        android.widget.Switch sw = new android.widget.Switch(this);
+        sw.setText("Toujours actif dans mes conversations");
+        sw.setTextColor(tx2);
+        sw.setTextSize(13);
+        sw.setPadding(px(14), px(2), px(14), px(14));
+        sw.setChecked(com.virtixstudio.kruxai.tools.ToolPrefs.defaultOn(this, t.id()));
+        sw.setOnCheckedChangeListener((b, v) -> com.virtixstudio.kruxai.tools.ToolPrefs.setDefault(this, t.id(), v));
+        return sw;
     }
 
     private View card(int icon, String name, String desc, String action, Runnable onAction) {

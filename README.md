@@ -479,3 +479,10 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 8. Design : un seul style, palette et dimensions dans un seul endroit (colors.xml et Ui.java). Pas de couleurs vives en dur. Pas d'emoji : des icônes vectorielles (SVG) cohérentes. On copie les idées des autres apps, jamais leurs icônes ni leur code.
 9. Fiabilité : on ne déclare pas « c'est fini » avant que le build soit vert. Claude lit le code, pas l'écran : le rendu se vérifie sur le téléphone.
 10. Data : clones, APK, images et mises à jour uniquement en Wi-Fi.
+
+
+## Système d'outils unifié (patch outils-service)
+- [x] Paquet `tools` : `Tool` (un outil), `ToolRegistry` (la liste unique), `ToolPrefs` (actif par défaut ou par conversation), `ToolRouter` (appel, confirmation, résultat, 5 étapes max). GitHub, Krux Code, Fichiers et Navigateur y sont décrits une seule fois ; l'écran Outils et le menu @ lisent le registre.
+- [x] Un outil cité une fois (ou choisi dans @) reste actif pour toute la conversation ; l'interrupteur « Toujours actif » de l'écran Outils l'active partout.
+- [ ] À tester sur téléphone : connexion GitHub depuis Outils, @GitHub puis « vas-y », confirmation avant push, interrupteur « Toujours actif ».
+- [ ] À faire : outil Navigateur, service en arrière-plan avec notification pour les actions longues (clone, push), `GithubLoop` à supprimer quand plus rien ne l'appelle.

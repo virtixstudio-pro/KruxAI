@@ -434,7 +434,7 @@ private final ActivityResultLauncher<String[]> filePicker =
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(android.text.Editable e) { refreshSendIcon(); }
         });
-        AtMenu.attach(this, etInput);
+        AtMenu.attach(this, etInput, () -> currentSessionId);
         refreshSendIcon();
         btnMic.setOnClickListener(v -> toggleVoiceRecognition());
         if (btnStopMic != null) btnStopMic.setOnClickListener(v -> toggleVoiceRecognition());
@@ -891,6 +891,25 @@ private final ActivityResultLauncher<String[]> filePicker =
             @Override public android.content.Context context() { return getApplicationContext(); }
             @Override public void connect(final Runnable then, final Runnable cancel) {
                 runOnUiThread(() -> GithubConnect.show(MainActivity.this, then, cancel));
+            }
+            @Override public void confirm(final String label, final Runnable ok, final Runnable no) {
+                runOnUiThread(() -> new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Krux veut agir")
+                        .setMessage(label)
+                        .setCancelable(false)
+                        .setPositiveButton("Autoriser", (dd, w) -> ok.run())
+                        .setNegativeButton("Refuser", (dd, w) -> no.run())
+                        .show());
+            }
+        };
+    }
+
+    /** Hôte des outils du chat : connexion et confirmation sur le fil principal. */
+    private com.virtixstudio.kruxai.tools.ToolRouter.Host toolHost() {
+        return new com.virtixstudio.kruxai.tools.ToolRouter.Host() {
+            @Override public android.content.Context context() { return getApplicationContext(); }
+            @Override public void connect(final com.virtixstudio.kruxai.tools.Tool t, final Runnable then, final Runnable cancel) {
+                runOnUiThread(() -> t.connect(MainActivity.this, then, cancel));
             }
             @Override public void confirm(final String label, final Runnable ok, final Runnable no) {
                 runOnUiThread(() -> new android.app.AlertDialog.Builder(MainActivity.this)
@@ -2151,8 +2170,9 @@ private final ActivityResultLauncher<String[]> filePicker =
         final com.virtixstudio.kruxai.core.Reflection.Ready ready =
                 guidance -> {
                     if (ApiClient.wasCancelled()) return;
-                    final boolean gh = githubOn(userPrompt);
-                    final String fullSystem = systemPrompt + guidance + (gh ? com.virtixstudio.kruxai.core.GithubLoop.PROMPT : "");
+                    final java.util.List<com.virtixstudio.kruxai.tools.Tool> tl = com.virtixstudio.kruxai.tools.ToolRouter.active(this, currentSessionId, userPrompt);
+                    final boolean gh = !tl.isEmpty();
+                    final String fullSystem = systemPrompt + guidance + com.virtixstudio.kruxai.tools.ToolRouter.prompt(tl);
                     final String fullUser = promptWithContext.toString();
                     // Demande de fond (consignes non vides) : la réponse est relue avant d'être livrée.
                     final ApiClient.ApiCallback target0 = guidance.isEmpty()
@@ -2163,7 +2183,7 @@ private final ActivityResultLauncher<String[]> filePicker =
                                         @Override public void onRevising() { }
                                     });
                     final ApiClient.ApiCallback target = gh
-                            ? com.virtixstudio.kruxai.core.GithubLoop.wrap(target0, githubHost(), selectedKruxModel, fullSystem, fullUser)
+                            ? com.virtixstudio.kruxai.tools.ToolRouter.wrap(target0, toolHost(), selectedKruxModel, fullSystem, fullUser, tl)
                             : target0;
                     if (withImage) ApiClient.attachNextImages(imagesB64);
                     ApiClient.sendRequest(selectedKruxModel, fullSystem, fullUser, target);

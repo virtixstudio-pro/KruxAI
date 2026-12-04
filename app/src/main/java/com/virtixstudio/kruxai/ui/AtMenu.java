@@ -1,7 +1,6 @@
 package com.virtixstudio.kruxai.ui;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -15,31 +14,33 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
-import com.virtixstudio.kruxai.R;
-import com.virtixstudio.kruxai.core.GithubAccess;
+import com.virtixstudio.kruxai.tools.Tool;
+import com.virtixstudio.kruxai.tools.ToolPrefs;
+import com.virtixstudio.kruxai.tools.ToolRegistry;
 
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Menu « @ » du champ de message : liste les outils avec leur icône, comme l'écran Outils. */
+/** Menu « @ » du champ de message : liste les outils du registre avec leur icône. Un outil choisi reste actif dans la conversation. */
 public final class AtMenu {
     private static final Pattern TOKEN = Pattern.compile("(?:^|\\s)@([\\p{L}]*)$");
-    private static final String[] NAMES = {"GitHub", "Krux Code", "Fichiers", "Navigateur"};
-    private static final int[] ICONS = {R.drawable.ic_github, R.drawable.ic_line_code, R.drawable.ic_line_folder, R.drawable.ic_globe};
 
     private final Activity a;
     private final EditText et;
+    private final Supplier<String> session;
     private final float d;
     private PopupWindow pop;
 
-    private AtMenu(Activity a, EditText et) {
+    private AtMenu(Activity a, EditText et, Supplier<String> session) {
         this.a = a;
         this.et = et;
+        this.session = session;
         this.d = a.getResources().getDisplayMetrics().density;
     }
 
-    public static void attach(Activity a, EditText et) {
-        final AtMenu m = new AtMenu(a, et);
+    public static void attach(Activity a, EditText et, Supplier<String> session) {
+        final AtMenu m = new AtMenu(a, et, session);
         et.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int x, int y, int z) { }
             @Override public void onTextChanged(CharSequence s, int x, int y, int z) { }
@@ -62,9 +63,9 @@ public final class AtMenu {
         g.setCornerRadius(KruxTheme.radiusDp(a) * d);
         col.setBackground(g);
         int n = 0;
-        for (int i = 0; i < NAMES.length; i++) {
-            if (!NAMES[i].toLowerCase().startsWith(q)) continue;
-            col.addView(row(i, start, cur));
+        for (Tool t : ToolRegistry.all()) {
+            if (!t.label().toLowerCase().startsWith(q)) continue;
+            col.addView(row(t, start, cur));
             n++;
         }
         if (n == 0) { hide(); return; }
@@ -73,42 +74,45 @@ public final class AtMenu {
         pop.setBackgroundDrawable(new ColorDrawable(0));
         pop.setOutsideTouchable(true);
         col.measure(View.MeasureSpec.makeMeasureSpec(px(240), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
-        pop.showAsDropDown(et, 0, -(et.getHeight() + col.getMeasuredHeight() + px(6)), Gravity.START);
+        try {
+            pop.showAsDropDown(et, 0, -(et.getHeight() + col.getMeasuredHeight() + px(6)), Gravity.START);
+        } catch (RuntimeException ex) {
+            pop = null;
+        }
     }
 
-    private View row(final int i, final int start, final int cur) {
+    private View row(final Tool t, final int start, final int cur) {
         LinearLayout r = new LinearLayout(a);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(px(10), px(10), px(10), px(10));
         ImageView iv = new ImageView(a);
-        iv.setImageResource(ICONS[i]);
+        iv.setImageResource(t.icon());
         iv.setColorFilter(KruxTheme.get(a, "text"));
         r.addView(iv, new LinearLayout.LayoutParams(px(24), px(24)));
-        TextView t = new TextView(a);
-        t.setText("@" + NAMES[i]);
-        t.setTextColor(KruxTheme.get(a, "text"));
-        t.setTextSize(15);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setPadding(px(12), 0, 0, 0);
-        r.addView(t);
-        r.setOnClickListener(v -> pick(i, start, cur));
+        TextView tv = new TextView(a);
+        tv.setText("@" + t.label());
+        tv.setTextColor(KruxTheme.get(a, "text"));
+        tv.setTextSize(15);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setPadding(px(12), 0, 0, 0);
+        r.addView(tv);
+        r.setOnClickListener(v -> pick(t, start, cur));
         return r;
     }
 
-    private void pick(int i, int start, int cur) {
+    private void pick(Tool t, int start, int cur) {
         Editable e = et.getText();
         if (start < 0 || cur > e.length()) { hide(); return; }
-        if (i == 0) e.replace(start, cur, "@GitHub ");
-        else e.delete(start, cur);
-        hide();
-        if (i == 0 && !githubConnected()) GithubConnect.show(a, () -> { }, () -> { });
-        else if (i == 1) a.startActivity(new Intent(a, KruxCodeActivity.class));
-        else if (i == 2) a.startActivity(new Intent(a, FilesActivity.class));
-    }
-
-    private boolean githubConnected() {
-        try { String t = GithubAccess.token(a); return t != null && !t.isEmpty(); }
-        catch (Exception ex) { return false; }
+        if (t.call() != null) {
+            e.replace(start, cur, "@" + t.label() + " ");
+            ToolPrefs.setSession(a, session.get(), t.id(), true);
+            hide();
+            if (!t.connected(a)) t.connect(a, () -> { }, () -> { });
+        } else {
+            e.delete(start, cur);
+            hide();
+            t.open(a);
+        }
     }
 
     private void hide() {
