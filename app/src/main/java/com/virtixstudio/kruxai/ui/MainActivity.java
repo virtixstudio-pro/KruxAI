@@ -872,6 +872,19 @@ private final ActivityResultLauncher<String[]> filePicker =
      * Mémoire automatique : retient ce que l'utilisateur dit de lui et oublie ce qu'il demande d'oublier,
      * sans dépendre du modèle. Les sujets sensibles ne sont jamais retenus.
      */
+    /** GitHub reste actif pour toute la conversation dès qu'un message en parle (« vas-y » ne contient plus le mot). */
+    private boolean githubOn(String text) {
+        final boolean now = com.virtixstudio.kruxai.core.GithubLoop.wants(text);
+        final android.content.SharedPreferences p = getSharedPreferences("krux_github_sessions", MODE_PRIVATE);
+        final java.util.Set<String> ids = new java.util.HashSet<>(p.getStringSet("ids", new java.util.HashSet<String>()));
+        if (now && currentSessionId != null && !ids.contains(currentSessionId)) {
+            if (ids.size() > 200) ids.clear();
+            ids.add(currentSessionId);
+            p.edit().putStringSet("ids", ids).apply();
+        }
+        return now || (currentSessionId != null && ids.contains(currentSessionId));
+    }
+
     /** Accès GitHub du chat : connexion et confirmation sur le fil principal. */
     private com.virtixstudio.kruxai.core.GithubLoop.Host githubHost() {
         return new com.virtixstudio.kruxai.core.GithubLoop.Host() {
@@ -2138,7 +2151,7 @@ private final ActivityResultLauncher<String[]> filePicker =
         final com.virtixstudio.kruxai.core.Reflection.Ready ready =
                 guidance -> {
                     if (ApiClient.wasCancelled()) return;
-                    final boolean gh = com.virtixstudio.kruxai.core.GithubLoop.wants(userPrompt);
+                    final boolean gh = githubOn(userPrompt);
                     final String fullSystem = systemPrompt + guidance + (gh ? com.virtixstudio.kruxai.core.GithubLoop.PROMPT : "");
                     final String fullUser = promptWithContext.toString();
                     // Demande de fond (consignes non vides) : la réponse est relue avant d'être livrée.
