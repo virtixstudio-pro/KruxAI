@@ -108,6 +108,8 @@ public class KruxCodeActivity extends AppCompatActivity {
     private String sessId = "";
     private boolean replaying;
     private WebView web;
+    private boolean ecoData = true;
+    private static final String JS_PAGE = "(function(){var b=document.body;if(!b)return '';var t=(b.innerText||'').replace(/[ \\t]+/g,' ').replace(/\\n{3,}/g,'\\n\\n').trim().slice(0,1300);var L=[];var a=document.querySelectorAll('a[href]');for(var i=0;i<a.length&&L.length<10;i++){var x=(a[i].innerText||a[i].getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ');if(x.length>1&&x.length<50&&a[i].href.indexOf('http')==0)L.push(x+' -> '+a[i].href);}return document.title+'\\n'+t+(L.length?'\\n\\nLIENS :\\n'+L.join('\\n'):'');})()";
     private LinearLayout webBox;
     private Runnable pageWait;
     private TextView sendBtn;
@@ -272,11 +274,27 @@ public class KruxCodeActivity extends AppCompatActivity {
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(false);
+        ws.setLoadsImagesAutomatically(!ecoData);
+        ws.setMediaPlaybackRequiresUserGesture(true);
+        ws.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         web.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                if (!ecoData) return null;
+                String u = r.getUrl().toString().toLowerCase();
+                String h = r.getUrl().getHost() == null ? "" : r.getUrl().getHost();
+                boolean lourd = u.matches(".*\\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|m3u8|mp3|woff2?|ttf|otf)(\\?.*)?$");
+                boolean pub = h.contains("doubleclick") || h.contains("googlesyndication") || h.contains("google-analytics")
+                        || h.contains("googletagmanager") || h.contains("facebook.net") || h.contains("hotjar") || h.contains("adservice");
+                if (lourd || pub) {
+                    return new android.webkit.WebResourceResponse("text/plain", "UTF-8", 204, "No Content",
+                            new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                return null;
+            }
             @Override public void onPageFinished(WebView v, String url) {
                 rememberPage(url, v.getTitle());
                 final Runnable r = pageWait;
-                if (r != null) { pageWait = null; v.postDelayed(r, 900); }
+                if (r != null) { pageWait = null; v.postDelayed(r, 1800); }
             }
         });
         webBox.addView(web, new LinearLayout.LayoutParams(-1, px(64)));
@@ -1040,7 +1058,7 @@ public class KruxCodeActivity extends AppCompatActivity {
             if (done[0]) return;
             done[0] = true;
             pageWait = null;
-            web.evaluateJavascript("(function(){return document.body?document.body.innerText:''})()", val -> {
+            web.evaluateJavascript(JS_PAGE, val -> {
                 String t = "";
                 try { t = new JSONArray("[" + val + "]").optString(0); } catch (Exception ignored) { }
                 t = t.replaceAll("[ \\t]+", " ").replaceAll("\\n{3,}", "\n\n").trim();

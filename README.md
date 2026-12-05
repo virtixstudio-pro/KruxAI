@@ -486,3 +486,11 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [x] Un outil cité une fois (ou choisi dans @) reste actif pour toute la conversation ; l'interrupteur « Toujours actif » de l'écran Outils l'active partout.
 - [ ] À tester sur téléphone : connexion GitHub depuis Outils, @GitHub puis « vas-y », confirmation avant push, interrupteur « Toujours actif ».
 - [ ] À faire : outil Navigateur, service en arrière-plan avec notification pour les actions longues (clone, push), `GithubLoop` à supprimer quand plus rien ne l'appelle.
+
+- [~] **Mode éco data du navigateur Krux Code (05/12)** : `KruxCodeActivity` bloque images, vidéos, polices et pubs/trackers via `shouldInterceptRequest` (champ `ecoData`, vrai par défaut), texte de page intact pour l agent. Non compilé en local : à vérifier par la CI puis sur téléphone. Reste : bouton « Charger les images », réglage dans Capacités, route `/lite` du Worker (niveau 2).
+
+- [~] **Lecture de page de Krux Code (05/12)** : la page renvoyee a lIA contient maintenant titre, texte (1300 car.) et 10 liens (JS_PAGE), delai apres chargement 900 -> 1800 ms pour les sites dynamiques (GitHub). Non compile en local : a verifier par la CI puis sur telephone. Reste : bouton GitHub qui ouvre github.com dans le panneau navigateur.
+
+- [~] **Outil Navigateur / @navigateur (05/12)** : nouvel ecran `BrowserActivity` (barre dadresse, bouton GitHub, mode eco data, session et cookies conserves) branche sur loutil `browser` de `ToolRegistry` (avant : simple message Bientot) + declaration au manifeste. Non compile en local : a verifier par la CI puis sur telephone. Reste : compte de Krux (stockage chiffre + connexion auto, jamais le mot de passe dans le prompt), brancher lagent Krux Code sur ce navigateur.
+
+- [~] **Compte de Krux + page ouverte (05/12)** : `KruxAccount` (identifiant et mot de passe chiffres AES-GCM par le Keystore, jamais dans le prompt), bouton Compte et connexion auto sur github.com/login dans `BrowserActivity` (un essai par ouverture, stop si captcha ou double authentification). Nouvel outil `BrowserTool` (`NAVIGATEUR: voir` / `NAVIGATEUR: ouvrir URL`) qui lit en direct la page ouverte via `BrowserState`. Non compile en local : a verifier par la CI puis sur telephone. Reste : brancher Krux Code (son propre panneau), garde-fou TAPER sur les champs mot de passe.
