@@ -105,6 +105,13 @@ public final class VisualViewer {
         close.setTypeface(null, android.graphics.Typeface.BOLD);
         close.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
         close.setOnClickListener(v -> dlg.dismiss());
+        final TextView vid = new TextView(ctx);
+        vid.setText("Vidéo");
+        vid.setTextColor(accent);
+        vid.setTextSize(14);
+        vid.setTypeface(null, android.graphics.Typeface.BOLD);
+        vid.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
+        top.addView(vid);
         top.addView(close);
         root.addView(top);
 
@@ -126,6 +133,7 @@ public final class VisualViewer {
             }
         });
         web.setBackgroundColor(Color.WHITE);
+        final VideoExport exp = new VideoExport(ctx, web);
         web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
 
         FrameLayout frame = new FrameLayout(ctx);
@@ -135,6 +143,8 @@ public final class VisualViewer {
         frame.setBackground(fg);
         frame.setClipToOutline(true);
         frame.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        exp.mount(frame);
+        vid.setOnClickListener(v -> exp.start());
         int h = ctx.getResources().getDisplayMetrics().heightPixels * 70 / 100;
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h);
         fp.topMargin = dp(ctx, 10);

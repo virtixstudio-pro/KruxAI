@@ -4585,6 +4585,33 @@ private final ActivityResultLauncher<String[]> filePicker =
         }
     }
 
+    private void openSessionById(String id) {
+        if (id == null) return;
+        currentSessionId = id;
+        getSharedPreferences("krux_chat_" + (currentUser != null ? currentUser.getUid() : "default"), MODE_PRIVATE)
+                .edit().putString("current_session_id", currentSessionId).apply();
+        messageList.clear();
+        messageList.addAll(dbHelper.getMessagesForSession(id));
+        chatAdapter.notifyDataSetChanged();
+        updateWelcomePanel();
+        if (drawerLayout != null) drawerLayout.closeDrawers();
+    }
+
+    private void addSearchButton() {
+        if (btnCloseSidebar == null || !(btnCloseSidebar.getParent() instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup p = (android.view.ViewGroup) btnCloseSidebar.getParent();
+        if (p.findViewWithTag("krux:search") != null) return;
+        ImageButton b = new ImageButton(this);
+        b.setTag("krux:search");
+        b.setImageResource(android.R.drawable.ic_menu_search);
+        b.setColorFilter(KruxTheme.get(this, "text2"));
+        b.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        b.setContentDescription("Rechercher dans les messages");
+        b.setLayoutParams(new android.widget.LinearLayout.LayoutParams(dpToPx(40), dpToPx(40)));
+        b.setOnClickListener(v -> MessageSearch.show(this, dbHelper, id -> openSessionById(id)));
+        p.addView(b, p.indexOfChild(btnCloseSidebar));
+    }
+
     private void loadHistorySidebar() {
         if (rvHistory == null) return;
         List<ChatSession> sessions = dbHelper.getAllSessions();
@@ -5061,6 +5088,7 @@ private final ActivityResultLauncher<String[]> filePicker =
     }
 
     private void setupKruxSidebar() {
+        addSearchButton();
         if (drawerLayout == null) {
             return;
         }

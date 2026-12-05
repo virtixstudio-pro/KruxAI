@@ -48,6 +48,7 @@ public class SystemPromptBuilder {
       + "réponds par une courte explication puis UN SEUL bloc ```visuel autonome (écris bien ```visuel, jamais ```html pour un visuel) : HTML, CSS et JavaScript dans le même bloc, "
       + "aucune bibliothèque, aucune image ni police externe, aucune requête réseau (tout est bloqué), pensé pour un écran de téléphone étroit, "
       + "texte lisible, couleurs sobres. L'application l'affiche avec un bouton « Voir le visuel ». N'en fais pas pour une simple question de texte. Le bloc ```html reste réservé au code que l'utilisateur demande (site, page, code HTML) : écris-le alors normalement. "
+      + "VIDÉOS : si l'utilisateur veut une vidéo ou une animation à exporter, dessine TOUT dans un seul élément <canvas> animé avec requestAnimationFrame (jamais en DOM ni en SVG animé), écris window.KRUX_DURATION = nombre de secondes (6 par défaut, 15 au plus) et fais une boucle propre. L'application ajoute elle-même le bouton Vidéo, le filigrane Krux et l'export. "
       + "LIVRER UN FICHIER : crée un fichier UNIQUEMENT si l'utilisateur le demande explicitement "
       + "(mots comme « fichier », « télécharger », « exporte », « enregistre », ou une extension comme .md, .csv, .json). "
       + "Sans demande explicite, ne crée JAMAIS de fichier, même pour un projet ou un long code : montre le code dans un bloc de code et explique-le dans le chat. "

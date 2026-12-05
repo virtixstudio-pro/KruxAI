@@ -494,3 +494,17 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [~] **Outil Navigateur / @navigateur (05/12)** : nouvel ecran `BrowserActivity` (barre dadresse, bouton GitHub, mode eco data, session et cookies conserves) branche sur loutil `browser` de `ToolRegistry` (avant : simple message Bientot) + declaration au manifeste. Non compile en local : a verifier par la CI puis sur telephone. Reste : compte de Krux (stockage chiffre + connexion auto, jamais le mot de passe dans le prompt), brancher lagent Krux Code sur ce navigateur.
 
 - [~] **Compte de Krux + page ouverte (05/12)** : `KruxAccount` (identifiant et mot de passe chiffres AES-GCM par le Keystore, jamais dans le prompt), bouton Compte et connexion auto sur github.com/login dans `BrowserActivity` (un essai par ouverture, stop si captcha ou double authentification). Nouvel outil `BrowserTool` (`NAVIGATEUR: voir` / `NAVIGATEUR: ouvrir URL`) qui lit en direct la page ouverte via `BrowserState`. Non compile en local : a verifier par la CI puis sur telephone. Reste : brancher Krux Code (son propre panneau), garde-fou TAPER sur les champs mot de passe.
+
+- [~] **Video des visuels (05/12)** : bouton Video dans le viewer des visuels (`VideoExport`) : enregistre le premier canvas en .webm (MediaRecorder, duree window.KRUX_DURATION, 6 s par defaut, 15 max), filigrane Krux mobile, ecran de generation (etapes, pourcentage, temps restant), enregistrement dans Films/Krux et bouton Partager. Consigne canvas ajoutee dans `SystemPromptBuilder`. Non compile en local : a verifier par la CI puis sur telephone (MediaRecorder dans le WebView non teste). Reste : moderniser lAffichage des resultats de recherche web (cartes + sources) et la recherche dans les messages.
+
+- [~] **Recherche modernisee (05/12)** : `SourcesSheet` refait aux couleurs du theme (cartes numerotees, pastille de nombre, extrait 3 lignes, bouton Lire en eco data qui ouvre `BrowserActivity`). Nouvelle `MessageSearch` (feuille de recherche dans la table messages, mots surlignes, groupes par date, ouverture de la conversation) avec une loupe ajoutee en code dans lentete de la barre laterale (`addSearchButton`, `openSessionById` dans `MainActivity`). Non compile en local : a verifier par la CI puis sur telephone. Reste : numeros [1][2] cliquables dans le texte des reponses, filtres Chat/Krux Code/Studio dans la recherche, icone de loupe aux couleurs du theme (icone systeme pour linstant).
+
+## A faire, note le 05/12/2026 (quota presque atteint)
+- [ ] Verifier la CI (artefact KruxAI-debug-apk) apres le push : BrowserActivity, KruxAccount, BrowserTool, VideoExport, MessageSearch, SourcesSheet
+- [ ] Tester sur telephone : @navigateur, connexion auto GitHub, NAVIGATEUR: voir, export video .webm (MediaRecorder), loupe de recherche dans la barre laterale
+- [ ] Numeros [1][2] cliquables dans le texte des reponses (ChatAdapter)
+- [ ] Filtres de la recherche de messages (Chat / Krux Code / Studio)
+- [ ] Icone de loupe aux couleurs du theme (icone systeme pour linstant)
+- [ ] Brancher Krux Code sur le navigateur (BrowserState) et garde-fou TAPER sur les champs mot de passe
+- [ ] Mode reflexion dans Capacites (bloc METHODE dans SystemPromptBuilder, modele plus fort pour les demandes complexes)
+- [ ] Route /lite du Worker (niveau 2 eco data)
