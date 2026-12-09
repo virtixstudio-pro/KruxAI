@@ -207,6 +207,7 @@ public final class WebTemplates {
             + "      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: " + s.jdk + "\n"
             + BuildTemplates.sdkStep(s)
             + "      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: " + s.gradle + "\n"
+            + BuildTemplates.signStep()
             + "      - run: gradle assembleDebug --no-daemon --console=plain\n"
             + "      - uses: actions/upload-artifact@v4\n        with:\n          name: app-debug\n"
             + "          path: app/build/outputs/apk/debug/app-debug.apk\n"
