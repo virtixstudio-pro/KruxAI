@@ -19,7 +19,8 @@ public final class ToolRegistry {
                     "Agent façon terminal : projets, fichiers, GitHub.", KruxCodeActivity.class, null),
             new ScreenTool("files", "Fichiers", R.drawable.ic_line_folder,
                     "Les fichiers de travail que Krux peut lire et modifier.", FilesActivity.class, null),
-            new BrowserTool()));
+            new BrowserTool(),
+            new FacebookTool()));
 
     public static List<Tool> all() { return ALL; }
 
