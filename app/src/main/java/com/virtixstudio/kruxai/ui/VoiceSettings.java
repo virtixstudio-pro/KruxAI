@@ -55,15 +55,17 @@ public final class VoiceSettings {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(ctx, 22), dp(ctx, 22), dp(ctx, 22), dp(ctx, 4));
-        box.addView(tv(ctx, "Voix de Krux", 20, tx));
+        TextView title = tv(ctx, "Voix de Krux", 20, tx);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        box.addView(title);
         TextView sub = tv(ctx, "Règle la vitesse et la hauteur, puis teste.", 14, tx2);
         sub.setPadding(0, dp(ctx, 4), 0, 0);
         box.addView(sub);
 
         final SeekBar rate = slider(ctx, box, "Vitesse", Math.round((oldRate - 0.6f) * 100f), tx, tx2, accent,
-            p -> String.format(Locale.FRENCH, "×%.2f", 0.6f + p / 100f));
+            p -> String.format(Locale.FRENCH, "%.1f×", 0.6f + p / 100f));
         final SeekBar pitch = slider(ctx, box, "Hauteur", Math.round((oldPitch - 0.7f) / 0.7f * 100f), tx, tx2, accent,
-            p -> String.format(Locale.FRENCH, "%.2f", 0.7f + p * 0.007f));
+            p -> p < 35 ? "Grave" : p < 65 ? "Normale" : "Aiguë");
 
         AlertDialog d = new AlertDialog.Builder(ctx)
             .setView(box)
