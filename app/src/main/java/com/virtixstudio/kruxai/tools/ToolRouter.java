@@ -22,6 +22,8 @@ public final class ToolRouter {
         Context context();
         void connect(Tool t, Runnable then, Runnable cancel);
         void confirm(String label, Runnable ok, Runnable no);
+        /** Appelé quand un outil a fini : permet d'afficher l'étape et son détail dans le Résumé. */
+        default void onToolStep(Tool t, String arg, String result) { }
     }
 
     /** Outils à proposer à Krux pour ce message : actifs par défaut, déjà actifs dans la conversation, ou cités maintenant (alors retenus). */
@@ -94,6 +96,7 @@ public final class ToolRouter {
                 } catch (Exception e) {
                     out = "ERREUR : " + e.getMessage();
                 }
+                host.onToolStep(t, arg, out);
                 next(f, out);
             }, "krux-tool").start();
             final Runnable proceed = t.needsConfirm(arg)

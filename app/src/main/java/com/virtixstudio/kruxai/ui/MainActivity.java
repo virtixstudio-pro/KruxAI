@@ -911,6 +911,16 @@ private final ActivityResultLauncher<String[]> filePicker =
             @Override public void connect(final com.virtixstudio.kruxai.tools.Tool t, final Runnable then, final Runnable cancel) {
                 runOnUiThread(() -> t.connect(MainActivity.this, then, cancel));
             }
+            @Override public void onToolStep(final com.virtixstudio.kruxai.tools.Tool t, final String arg, final String result) {
+                final ChatMessage m = activeAiMessage;
+                if (m == null) return;
+                String a = arg == null ? "" : arg.trim();
+                String shortArg = a.replace("\n", " ");
+                if (shortArg.length() > 40) shortArg = shortArg.substring(0, 37) + "…";
+                String label = t.label() + (shortArg.isEmpty() ? "" : " : " + shortArg);
+                com.virtixstudio.kruxai.tools.StepDetails.put(m.getId(), label, (t.call() == null ? t.label() : t.call()) + ": " + a, result);
+                kruxStep(m, label);
+            }
             @Override public void confirm(final String label, final Runnable ok, final Runnable no) {
                 runOnUiThread(() -> new android.app.AlertDialog.Builder(MainActivity.this)
                         .setTitle("Krux veut agir")

@@ -1388,27 +1388,13 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             boolean open = expandedReasoning.contains(message);
             holder.layoutReasoning.setVisibility(View.VISIBLE);
             holder.tvReasoningContent.setText(reasoning.replace("\u200B", "\n\n").trim());
-            holder.tvReasoningContent.setVisibility(open ? View.VISIBLE : View.GONE);
-            holder.ivArrowReasoning.setRotation(open ? 90 : 0);
+            holder.tvReasoningContent.setVisibility(View.GONE);
+            holder.ivArrowReasoning.setRotation(0);
             TextView stepsTitle = holder.btnToggleReasoning.findViewById(R.id.tvReasoningTitle);
             if (stepsTitle != null) stepsTitle.setText(reasoningTitle(reasoning, live));
 
-            holder.btnToggleReasoning.setOnClickListener(v -> {
-
-                boolean expanded =
-                        holder.tvReasoningContent.getVisibility()
-                                == View.VISIBLE;
-
-                if (expanded) expandedReasoning.remove(message); else expandedReasoning.add(message);
-
-                holder.tvReasoningContent.setVisibility(
-                        expanded ? View.GONE : View.VISIBLE
-                );
-
-                holder.ivArrowReasoning.setRotation(
-                        expanded ? 0 : 90
-                );
-            });
+            holder.btnToggleReasoning.setOnClickListener(v -> com.virtixstudio.kruxai.ui.ReasoningSheet.show(
+                    v.getContext(), message.getReasoning(), message.isStreaming()));
 
         } else {
 
