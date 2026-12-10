@@ -1640,12 +1640,28 @@ private final ActivityResultLauncher<String[]> filePicker =
         parent.addView(cards, parent.indexOfChild(tvWelcomeSubtitle) + 1);
     }
 
+    /** Les pastilles de mode ne s'affichent que sur une discussion vide ; une nouvelle discussion les remet à zéro. */
+    private void updateModeRow(boolean empty) {
+        android.view.ViewGroup composer = findViewById(R.id.composerBar);
+        if (composer == null) return;
+        View row = composer.findViewWithTag("krux_modes");
+        if (row == null) return;
+        if (empty && activeMode != 0) {
+            activeMode = 0;
+            composer.removeView(row);
+            installModeChips();
+            return;
+        }
+        row.setVisibility(empty ? View.VISIBLE : View.GONE);
+    }
+
     private void updateWelcomePanel() {
         if (welcomePanel == null) {
             return;
         }
 
         boolean empty = messageList == null || messageList.isEmpty();
+        updateModeRow(empty);
 
         welcomePanel.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (welcomeGlobe != null) {
