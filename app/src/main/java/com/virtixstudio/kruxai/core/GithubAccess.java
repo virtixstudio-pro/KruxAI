@@ -69,6 +69,8 @@ public final class GithubAccess {
         //noinspection ResultOfMethodCallIgnored
         root.mkdirs();
         switch (cmd) {
+            case "search":
+                return g.search(rest);
             case "repos":
                 return g.repos();
             case "clone":

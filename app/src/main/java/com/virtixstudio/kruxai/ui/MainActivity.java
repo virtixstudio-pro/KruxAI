@@ -951,17 +951,37 @@ private final ActivityResultLauncher<String[]> filePicker =
         };
     }
 
-    private int activeMode = 0; // 0 aucun, 1 web, 2 serveur
+    private int activeMode = 0; // 0 aucun, 1 web, 2 serveur, 3 jeux
 
     private String modeDirective() {
-        if (activeMode == 1) return "\n\nMODE DÉVELOPPEMENT WEB (actif) : livre un site ou une application web COMPLÈTE et fonctionnelle "
-                + "(HTML, CSS, JS, tous les fichiers nécessaires), responsive, sans aucun texte factice ni fonction vide. "
-                + "Chaque bouton et chaque formulaire doit réellement fonctionner. Indique comment l'ouvrir ou le tester.";
-        if (activeMode == 2) return "\n\nMODE SERVEUR (actif) : livre un serveur COMPLET et exécutable (Node.js/Express par défaut) : "
-                + "package.json, point d'entrée, routes, validation des entrées, gestion des erreurs, .env.example. "
-                + "Donne les commandes exactes pour l'installer et le lancer sous Termux, et un exemple de requête curl par route. "
-                + "Aucune route vide ni donnée inventée.";
-        return "";
+        if (activeMode == 0) return "";
+        try {
+            com.virtixstudio.kruxai.tools.ToolPrefs.setSession(this, currentSessionId, "github", true);
+        } catch (Exception ignored) { }
+        String base = "\n\nNE PARS PAS DE ZÉRO. Avant d'écrire du code : réponds d'abord par une seule ligne « GITHUB: search mots-clés en anglais » "
+                + "pour trouver des dépôts open source existants ; choisis le meilleur parmi ceux à licence permissive (MIT, Apache-2.0, BSD, MPL) "
+                + "et évite GPL/AGPL sauf accord de l'utilisateur ; clone-le avec « GITHUB: clone proprietaire/depot » ; adapte-le à la demande. "
+                + "Dans ta réponse finale, cite le dépôt, son auteur et sa licence. Si rien de convenable n'existe, dis-le en une phrase puis construis, "
+                + "en le précisant. Tout doit être réellement fonctionnel : aucun texte factice, aucune fonction vide.";
+        if (activeMode == 1) return base + "\n\nMODE DÉVELOPPEMENT WEB : site ou application web complets (HTML, CSS, JS), responsive, boutons et formulaires qui marchent. Indique comment l'ouvrir.";
+        if (activeMode == 2) return base + "\n\nMODE SERVEUR : serveur exécutable (Node.js/Express par défaut), validation des entrées, gestion des erreurs, .env.example. "
+                + "Donne les commandes d'installation et de lancement sous Termux et un exemple curl par route.";
+        return base + "\n\nMODE JEUX : jeu jouable du début à la fin (boucle de jeu, commandes tactiles, score, game over et rejouer), fluide sur téléphone. "
+                + "Précise le moteur ou la bibliothèque choisie et comment lancer le jeu.";
+    }
+
+    private void paintModeChip(TextView c, int iconRes, boolean on, int accent, int text) {
+        paintChip(c, on, accent, text);
+        int col = on ? KruxTheme.get(this, "buttontext") : text;
+        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(this, iconRes);
+        if (d != null) {
+            d = d.mutate();
+            d.setTint(col);
+            int sz = dpToPx(16);
+            d.setBounds(0, 0, sz, sz);
+            c.setCompoundDrawablesRelative(d, null, null, null);
+            c.setCompoundDrawablePadding(dpToPx(6));
+        }
     }
 
     private void installModeChips() {
@@ -976,29 +996,32 @@ private final ActivityResultLauncher<String[]> filePicker =
             android.widget.LinearLayout row = new android.widget.LinearLayout(this);
             row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             row.setPadding(0, 0, 0, dpToPx(6));
-            final String[] names = {"Développement web", "Créer une application", "Serveur"};
+            final String[] names = {"Web", "Jeux", "Serveur", "Application"};
+            final int[] icons = {R.drawable.ic_line_globe, R.drawable.ic_line_play, R.drawable.ic_line_package, R.drawable.ic_line_apps};
+            final int[] modes = {1, 3, 2, 0};
             final TextView[] chips = new TextView[names.length];
             for (int i = 0; i < names.length; i++) {
                 final int idx = i;
                 TextView c = new TextView(this);
                 c.setText(names[i]);
                 c.setTextSize(13);
-                c.setPadding(dpToPx(14), dpToPx(8), dpToPx(14), dpToPx(8));
+                c.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                c.setPadding(dpToPx(12), dpToPx(8), dpToPx(14), dpToPx(8));
                 android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
                 lp.setMargins(0, 0, dpToPx(8), 0);
                 c.setLayoutParams(lp);
-                paintChip(c, false, accent, text);
+                paintModeChip(c, icons[i], false, accent, text);
                 chips[i] = c;
                 c.setOnClickListener(v -> {
-                    if (idx == 1) {
+                    if (modes[idx] == 0) {
                         startActivity(new Intent(MainActivity.this, StudioActivity.class));
                         return;
                     }
-                    int m = idx == 0 ? 1 : 2;
-                    activeMode = (activeMode == m) ? 0 : m;
-                    paintChip(chips[0], activeMode == 1, accent, text);
-                    paintChip(chips[2], activeMode == 2, accent, text);
+                    activeMode = (activeMode == modes[idx]) ? 0 : modes[idx];
+                    for (int k = 0; k < chips.length; k++) {
+                        if (modes[k] != 0) paintModeChip(chips[k], icons[k], activeMode == modes[k], accent, text);
+                    }
                 });
                 row.addView(c);
             }

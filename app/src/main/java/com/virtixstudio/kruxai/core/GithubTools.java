@@ -136,6 +136,39 @@ public final class GithubTools {
         } catch (Exception e) { throw new IOException("réponse GitHub illisible"); }
     }
 
+    /** Dépôts open source (licence reconnue) pour des mots-clés : les plus populaires d'abord. */
+    public String search(String query) throws IOException {
+        String q = query == null ? "" : query.trim();
+        if (q.isEmpty()) throw new IOException("mots-clés attendus");
+        String enc;
+        try { enc = java.net.URLEncoder.encode(q + " stars:>30 archived:false", "UTF-8"); }
+        catch (Exception e) { throw new IOException("mots-clés illisibles"); }
+        Reply r = net.send("GET", "/search/repositories?q=" + enc + "&sort=stars&per_page=15", token, null);
+        if (r.code == 401) throw new IOException("jeton GitHub refusé (401) : il est faux ou expiré");
+        if (r.code >= 400) throw new IOException("GitHub " + r.code);
+        try {
+            JSONArray a = new JSONObject(r.text()).optJSONArray("items");
+            StringBuilder sb = new StringBuilder();
+            int n = 0;
+            for (int i = 0; a != null && i < a.length() && n < 6; i++) {
+                JSONObject o = a.getJSONObject(i);
+                JSONObject lic = o.optJSONObject("license");
+                String spdx = lic == null ? "" : lic.optString("spdx_id", "");
+                if (spdx.isEmpty() || spdx.equals("NOASSERTION")) continue;
+                String d = o.optString("description", "");
+                if (d.equals("null")) d = "";
+                if (d.length() > 90) d = d.substring(0, 90) + "…";
+                String pushed = o.optString("pushed_at", "");
+                sb.append(o.optString("full_name")).append("  ★").append(o.optInt("stargazers_count"))
+                  .append("  ").append(spdx)
+                  .append(pushed.length() >= 7 ? "  maj " + pushed.substring(0, 7) : "")
+                  .append("\n  ").append(d).append("\n");
+                n++;
+            }
+            return n == 0 ? "aucun dépôt open source trouvé : change les mots-clés (en anglais)\n" : sb.toString();
+        } catch (Exception e) { throw new IOException("réponse GitHub illisible"); }
+    }
+
     /** Télécharge owner/repo dans root/<nom> et mémorise l'état distant. Rend le dossier du projet. */
     public File clone(String fullName, File root) throws IOException {
         fullName = fullName.trim().replaceAll("^(https?://)?(www\\.)?github\\.com/", "").replaceAll("/+$", "").replaceAll("\\.git$", "");

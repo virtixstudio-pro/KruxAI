@@ -24,7 +24,7 @@ public final class GithubLoop {
 
     public static final String PROMPT =
             "\n\nACCÈS GITHUB : tu peux agir sur les dépôts GitHub de l'utilisateur. Pour cela, réponds par UNE seule ligne qui commence par GITHUB: "
-          + "suivie de la commande, sans aucun autre texte dans cette réponse. Commandes : repos (liste ses dépôts) | clone proprietaire/depot | "
+          + "suivie de la commande, sans aucun autre texte dans cette réponse. Commandes : repos (liste ses dépôts) | search mots-cles en anglais (dépôts open source avec licence) | clone proprietaire/depot | "
           + "create nom (dépôt privé) | status projet | push projet message | deconnecter. Le résultat te revient ensuite et tu peux enchaîner ou répondre. "
           + "Les projets clonés se retrouvent dans Krux Code. Ne demande jamais de jeton ni de mot de passe : la connexion s'ouvre toute seule. "
           + "Le dépôt de Krux est virtixstudio-pro/KruxAI.";
