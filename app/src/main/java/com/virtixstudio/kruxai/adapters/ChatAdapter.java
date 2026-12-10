@@ -1394,7 +1394,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (stepsTitle != null) stepsTitle.setText(reasoningTitle(reasoning, live));
 
             holder.btnToggleReasoning.setOnClickListener(v -> com.virtixstudio.kruxai.ui.ReasoningSheet.show(
-                    v.getContext(), message.getReasoning(), message.isStreaming()));
+                    v.getContext(), message.getReasoning(), message.isStreaming(), message.getId()));
 
         } else {
 
