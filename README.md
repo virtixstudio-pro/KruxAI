@@ -504,7 +504,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [ ] Verifier la CI (artefact KruxAI-debug-apk) apres le push : BrowserActivity, KruxAccount, BrowserTool, VideoExport, MessageSearch, SourcesSheet
 - [ ] Tester sur telephone : @navigateur, connexion auto GitHub, NAVIGATEUR: voir, export video .webm (MediaRecorder), loupe de recherche dans la barre laterale
 - [x] Numeros [1][2] cliquables : deja fait (replaceCitationMarkers dans ChatAdapter, titre de la source en lien, verifie le 10/12)
-- [ ] Filtres de la recherche de messages (Chat / Krux Code / Studio)
+- [x] Filtres de la recherche de messages (Chat / Krux Code / Studio), faits le 10/12
 - [ ] Icone de loupe aux couleurs du theme (icone systeme pour linstant)
 - [ ] Brancher Krux Code sur le navigateur (BrowserState) et garde-fou TAPER sur les champs mot de passe
 - [ ] Mode reflexion dans Capacites (bloc METHODE dans SystemPromptBuilder, modele plus fort pour les demandes complexes)
@@ -542,3 +542,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - 10/12 : réglage Réseau déplacé dans Paramètres > Capacités (interrupteur réseau sortant + domaines autorisés, FetchTool.netOn/netDomains). Le bouton Réseau de l'écran Outils écrit les mêmes réglages. Non compilé : à vérifier par la CI puis sur téléphone.
 
 - 10/12 : recherche de messages : puces Tout/Chat/Studio (MessageSearch). Un résultat Studio ouvre l'écran Studio (pas le studio précis). Krux Code : aucune conversation enregistrée, pas de puce. Non compilé : à vérifier par la CI puis sur téléphone.
+
+- [~] **Recherche de messages refaite (10/12)** : `MessageSearch` regroupe par conversation (1 ligne + « N autres messages »), liste sobre sans cartes, icônes de source, date à droite, extraits « Toi / Krux » avec le mot en accent, filtres segmentés Tout/Chat/Code/Studio avec compteurs, Krux Code inclus (ouvre la bonne session via `cur`), recherches récentes (prefs `krux_search`), bouton effacer. Syntaxe vérifiée par javac, non compilé en local : à vérifier par la CI puis sur téléphone. Reste : sauter au message exact dans la conversation, ouvrir le bon Studio.
