@@ -1858,7 +1858,7 @@ private final ActivityResultLauncher<String[]> filePicker =
     }
 
     /** Budget (caractères, environ 5000 jetons) de l'historique du chat envoyé à Krux. */
-    private static final int HISTORY_BUDGET = 20000;
+    private static final int HISTORY_BUDGET = 40000;
 
     private void executeAiQuery(
             String userPrompt,
