@@ -21,7 +21,8 @@ public final class ToolRegistry {
                     "Les fichiers de travail que Krux peut lire et modifier.", FilesActivity.class, null),
             new BrowserTool(),
             new FacebookTool(),
-            new JsTool()));
+            new JsTool(),
+            new FetchTool()));
 
     public static List<Tool> all() { return ALL; }
 
