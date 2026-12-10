@@ -13,7 +13,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <application
+    <application android:usesCleartextTraffic="true"
         android:name=".KruxApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

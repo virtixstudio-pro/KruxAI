@@ -532,3 +532,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - 10/12 : Krux distingue « fais » de « cherche » (image/vidéo) : dessin ou canvas animé au lieu de image_search/video_search ; création d'app sans recherche média (SystemPromptBuilder). Non testé : à vérifier sur téléphone après la CI.
 
 - 10/12 : outil FETCH (FetchTool) : Krux lit une page web ou une API publique (http/https, adresses locales refusées, 6000 caractères). À activer dans l'écran Outils si besoin. Non compilé : à vérifier par la CI puis sur téléphone.
+
+- 10/12 : FETCH lit sans demander seulement les adresses vues dans la conversation (message, recherche) ; les autres demandent confirmation (FetchTool.remember, hook dans MainActivity). Non compilé : à vérifier par la CI puis sur téléphone.
