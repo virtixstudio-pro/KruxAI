@@ -33,9 +33,45 @@ import java.util.concurrent.Executors;
 public final class MessageSearch {
     public interface Opener { void open(String sessionId); }
 
-    private static final class Hit { String id, title, msg, day; }
+    private static final class Hit { String id, title, msg, day, src = "chat"; }
 
     private MessageSearch() { }
+
+    private static void styleChip(TextView t, boolean on, int text, int card) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(on ? text : card);
+        g.setCornerRadius(300f);
+        t.setBackground(g);
+        t.setTextColor(on ? card : text);
+    }
+
+    private static List<Hit> query(Context ctx, KruxDatabaseHelper db, String q, String f) {
+        List<Hit> out = new ArrayList<>();
+        if (!f.equals("studio")) out.addAll(queryChat(db, q));
+        if (!f.equals("chat")) out.addAll(queryStudio(ctx, q));
+        return out;
+    }
+
+    private static List<Hit> queryStudio(Context ctx, String q) {
+        List<Hit> out = new ArrayList<>();
+        String lq = q.toLowerCase();
+        try {
+            for (com.virtixstudio.kruxai.core.StudioStore.Studio s : com.virtixstudio.kruxai.core.StudioStore.load(ctx)) {
+                for (com.virtixstudio.kruxai.core.StudioStore.Msg m : s.msgs) {
+                    if (m.text == null || !m.text.toLowerCase().contains(lq)) continue;
+                    Hit h = new Hit();
+                    h.id = "studio:" + s.id;
+                    h.title = s.name == null || s.name.trim().isEmpty() ? "Studio" : s.name.trim();
+                    h.msg = m.text;
+                    h.day = "studio";
+                    h.src = "studio";
+                    out.add(h);
+                    if (out.size() >= 40) return out;
+                }
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
 
     public static void show(final Context ctx, final KruxDatabaseHelper db, final Opener opener) {
         final float d = ctx.getResources().getDisplayMetrics().density;
@@ -64,6 +100,33 @@ public final class MessageSearch {
         eb.setCornerRadius(16 * d);
         et.setBackground(eb);
         col.addView(et, new LinearLayout.LayoutParams(-1, -2));
+        final String[] filter = {"all"};
+        final String[] keys = {"all", "chat", "studio"};
+        final String[] names = {"Tout", "Chat", "Studio"};
+        final TextView[] chips = new TextView[3];
+        LinearLayout chipRow = new LinearLayout(ctx);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            TextView t = new TextView(ctx);
+            t.setText(names[i]);
+            t.setTextSize(13);
+            t.setPadding(Math.round(14 * d), Math.round(7 * d), Math.round(14 * d), Math.round(7 * d));
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
+            cp.rightMargin = Math.round(8 * d);
+            chips[i] = t;
+            t.setOnClickListener(v -> {
+                filter[0] = keys[k];
+                for (int j = 0; j < 3; j++) styleChip(chips[j], j == k, text, card);
+                et.setText(et.getText().toString());
+                et.setSelection(et.length());
+            });
+            chipRow.addView(t, cp);
+        }
+        for (int j = 0; j < 3; j++) styleChip(chips[j], j == 0, text, card);
+        LinearLayout.LayoutParams crp = new LinearLayout.LayoutParams(-2, -2);
+        crp.topMargin = Math.round(10 * d);
+        col.addView(chipRow, crp);
 
         final LinearLayout list = new LinearLayout(ctx);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -90,7 +153,7 @@ public final class MessageSearch {
                 pending[0] = () -> {
                     final int my = ++gen[0];
                     io.execute(() -> {
-                        final List<Hit> hits = query(db, q);
+                        final List<Hit> hits = query(ctx, db, q, filter[0]);
                         ui.post(() -> {
                             if (my != gen[0]) return;
                             render(ctx, list, hits, q, text, text2, card, accent, opener, dialog);
@@ -174,7 +237,7 @@ public final class MessageSearch {
             sn.setEllipsize(android.text.TextUtils.TruncateAt.END);
             sn.setPadding(0, Math.round(3 * d), 0, 0);
             row.addView(sn);
-            row.setOnClickListener(v -> { dialog.dismiss(); opener.open(h.id); });
+            row.setOnClickListener(v -> { dialog.dismiss(); if (h.src.equals("studio")) ctx.startActivity(new android.content.Intent(ctx, StudioActivity.class)); else opener.open(h.id); });
             list.addView(row);
         }
     }
@@ -198,7 +261,7 @@ public final class MessageSearch {
         return sp;
     }
 
-    private static List<Hit> query(KruxDatabaseHelper db, String q) {
+    private static List<Hit> queryChat(KruxDatabaseHelper db, String q) {
         List<Hit> out = new ArrayList<>();
         String like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         Cursor c = null;
@@ -233,6 +296,7 @@ public final class MessageSearch {
 
     private static String dayLabel(String key) {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        if (key.equals("studio")) return "Studio";
         long now = System.currentTimeMillis();
         if (key.equals(f.format(new Date(now)))) return "Aujourd'hui";
         if (key.equals(f.format(new Date(now - 86400000L)))) return "Hier";
