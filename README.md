@@ -528,3 +528,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 
 ## Journal du 10/12/2026
 - Feuille « Résumé » (ReasoningSheet) : toucher la ligne grise ouvre une feuille en bas d'écran ; les étapes d'outil ont Requête/Réponse (StepDetails, Host.onToolStep). Rien compilé en local : à vérifier par la CI puis sur téléphone.
+
+- 10/12 : Krux distingue « fais » de « cherche » (image/vidéo) : dessin ou canvas animé au lieu de image_search/video_search ; création d'app sans recherche média (SystemPromptBuilder). Non testé : à vérifier sur téléphone après la CI.
