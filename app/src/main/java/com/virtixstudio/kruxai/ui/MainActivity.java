@@ -942,6 +942,21 @@ private final ActivityResultLauncher<String[]> filePicker =
                     }
                 }
             }
+            if (target == null && log.isEmpty()
+                    && com.virtixstudio.kruxai.utils.MemoryAi.worthAsking(prompt)) {
+                com.virtixstudio.kruxai.utils.MemoryAi.ask(prompt, found -> runOnUiThread(() -> {
+                    try {
+                        java.util.List<String> log2 = new java.util.ArrayList<>();
+                        for (String fact : found) {
+                            if (memoryRepo.has(fact)) continue;
+                            if (memoryRepo.remember(fact)) log2.add("mémorisé : " + fact);
+                        }
+                        if (!log2.isEmpty()) showMemoryPill(log2, before);
+                    } catch (Exception e) {
+                        android.util.Log.e("KRUX_MEMORY", "mémoire IA", e);
+                    }
+                }));
+            }
             showMemoryPill(log, before);
         } catch (Exception e) {
             android.util.Log.e("KRUX_MEMORY", "mémoire automatique", e);
@@ -1814,6 +1829,9 @@ private final ActivityResultLauncher<String[]> filePicker =
         executeAiQuery(message.getText(), "", new ArrayList<>(), "", "");
     }
 
+    /** Budget (caractères, environ 5000 jetons) de l'historique du chat envoyé à Krux. */
+    private static final int HISTORY_BUDGET = 20000;
+
     private void executeAiQuery(
             String userPrompt,
             String webContext,
@@ -1844,13 +1862,20 @@ private final ActivityResultLauncher<String[]> filePicker =
         setKruxState(KruxState.GENERATING);
 
         StringBuilder historyBuilder = new StringBuilder();
-        int startIndex = Math.max(0, messageList.size() - 10);
-        for (int i = startIndex; i < messageList.size() - 1; i++) {
+        // Historique : autant de messages récents que le budget le permet (avant : seulement les 10 derniers).
+        java.util.ArrayList<String> hist = new java.util.ArrayList<>();
+        int histUsed = 0;
+        for (int i = messageList.size() - 2; i >= 0; i--) {
             ChatMessage msg = messageList.get(i);
-            historyBuilder.append(msg.isUser() ? "Utilisateur: " : "Krux AI: ")
-                    .append(msg.getText())
-                    .append("\n");
+            String t = msg.getText() == null ? "" : msg.getText();
+            int cap = (messageList.size() - 2 - i) < 2 ? 4000 : 1200;
+            if (t.length() > cap) t = t.substring(0, cap) + "…";
+            String line = (msg.isUser() ? "Utilisateur: " : "Krux AI: ") + t + "\n";
+            if (histUsed + line.length() > HISTORY_BUDGET) break;
+            hist.add(0, line);
+            histUsed += line.length();
         }
+        for (String h : hist) historyBuilder.append(h);
 
         if (webContext != null && !webContext.isEmpty()) {
             historyBuilder.append("\nContexte Recherche Web:\n").append(webContext);

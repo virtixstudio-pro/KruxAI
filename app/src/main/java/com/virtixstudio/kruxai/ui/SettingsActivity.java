@@ -115,6 +115,18 @@ public class SettingsActivity extends AppCompatActivity {
         row(data, com.virtixstudio.kruxai.R.drawable.ic_line_apps, "Mes apps", "Les applications créées par KRUX et le quota de la semaine", false,
             () -> startActivity(new Intent(this, MyAppsActivity.class)));
 
+        // ---- Accessibilité
+        LinearLayout acc = section(root, "Accessibilité");
+        row(acc, com.virtixstudio.kruxai.R.drawable.ic_visibility, "Taille du texte",
+            AccessibilityPrefs.textPercent(this) + " %  ·  touche pour changer", false,
+            () -> { AccessibilityPrefs.setTextPercent(this, AccessibilityPrefs.nextTextPercent(this)); recreate(); });
+        row(acc, com.virtixstudio.kruxai.R.drawable.ic_palette, "Contraste élevé",
+            AccessibilityPrefs.highContrast(this) ? "Activé" : "Désactivé", false,
+            () -> { AccessibilityPrefs.setHighContrast(this, !AccessibilityPrefs.highContrast(this)); recreate(); });
+        row(acc, com.virtixstudio.kruxai.R.drawable.ic_pause, "Réduire les animations",
+            AccessibilityPrefs.reduceMotion(this) ? "Activé" : "Désactivé", false,
+            () -> { AccessibilityPrefs.setReduceMotion(this, !AccessibilityPrefs.reduceMotion(this)); recreate(); });
+
         // ---- À propos
         LinearLayout about = section(root, "À propos");
         row(about, com.virtixstudio.kruxai.R.drawable.ic_info, "KRUX AI", "Version " + versionName() + "  ·  Virtix Studio", false, null);
@@ -197,6 +209,11 @@ public class SettingsActivity extends AppCompatActivity {
         col.addView(s);
         r.addView(col, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(r);
+    }
+
+    @Override
+    protected void attachBaseContext(android.content.Context b) {
+        super.attachBaseContext(AccessibilityPrefs.wrap(b));
     }
 
     private void row(LinearLayout card, int icon, String title, String subtitle, boolean danger, final Runnable onClick) {
