@@ -458,7 +458,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [~] Écran Paramètres (`SettingsActivity`) : chevron « › » (caractère texte) remplacé par l'icône vectorielle `ic_chevron_right`.
 
 ### Reste à faire, dans l'ordre
-1. Icône vectorielle à gauche de chaque ligne de `row()`.
+1. [~] Icône vectorielle à gauche de chaque ligne de `row()` (fait le 10/12, à tester sur téléphone).
 2. Section Accessibilité : contraste élevé, taille du texte, réduire les animations.
 3. Contrastes noir/blanc et blanc/noir sur tout l'écran.
 
@@ -515,3 +515,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [~] **Design Outils + Capacites (10/12)** : nouveau `ui/SettingsList` (style unique des ecrans de reglages : listes groupees, separateurs fins, titres medium, bouton contour, chevron, choix segmente). `ToolsActivity` : sections Services / Ecrans, interrupteur « Toujours actif » range dans le bloc de l outil, plus de faux « Deconnecter » pour les outils sans connexion (JavaScript). `CapacitesActivity` : vraie fleche retour, barres systeme, rayon du theme, choix 3/5/8/12 au lieu de « touche pour changer ». Non compile en local : a verifier par la CI puis sur telephone.
 
 - [~] **Krux Code facon Claude Code (10/12)** : `core/AgentPrompt` (agent sur Gemini 3.6 Flash, methode comprendre > explorer > planifier > modifier > verifier > resumer, une ligne a changer pour le modele), `core/AgentContext` (remplace la coupe des 9000 derniers caracteres : derniers resultats entiers + resume d une ligne par etape ancienne), jusqu a 5 lectures par reponse (`CodeTools.batch`), outil `JS:` dans Krux Code, `GITHUB: ci` (dernier build, etapes en echec, erreurs fichier:ligne via les annotations), `ui/KruxCodeModes` (Demander / Auto / Plan lecture seule), commandes `/aide /mode /plan /auto /demander /clear /annuler /review /test /ci`. Non compile en local : a verifier par la CI puis sur telephone. Reste : bouton de mode visible dans la barre de saisie, memoire de projet KRUX.md (plus tard).
+
+- [~] **Paramètres, icônes (10/12)** : `SettingsActivity.row()` prend maintenant une icône vectorielle (`ic_palette`, `ic_globe`, `ic_speaker`, `ic_memory`, etc.) à gauche de chaque ligne ; rouge pour Se déconnecter. Vérifié avec `javac` (syntaxe seule), non compilé en local : à vérifier par la CI puis sur téléphone. Reste : Accessibilité (contraste élevé, taille du texte, réduire les animations), contrastes noir/blanc, mémoire de Krux façon KRUX.md.

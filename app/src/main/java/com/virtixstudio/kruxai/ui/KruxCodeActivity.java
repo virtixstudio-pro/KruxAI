@@ -998,6 +998,7 @@ public class KruxCodeActivity extends AppCompatActivity {
         if (busy) return;
         final String ask = input.getText().toString().trim();
         if (ask.isEmpty()) return;
+        if (ask.startsWith("/")) { input.setText(""); line("› " + ask, TXT); slash(ask); return; }
         discardPending();
         if (currentText.length() > MAX_CHARS) {
             line("· Fichier trop long pour Krux Code (" + MAX_CHARS + " caractères maximum).", RED);
@@ -1015,7 +1016,7 @@ public class KruxCodeActivity extends AppCompatActivity {
         requestSnap = null;
         codeToolsUsed = false;
         planView = null;
-        autoAccept = false;
+        autoAccept = KruxCodeModes.get(this) == KruxCodeModes.AUTO;
         if (undoAllRow != null) { log.removeView(undoAllRow); undoAllRow = null; }
         setBusy(true);
         agentStep(ask, "", 0);
@@ -1038,6 +1039,74 @@ public class KruxCodeActivity extends AppCompatActivity {
     }
 
     private interface ToolDone { void done(String result); }
+
+    /** Plusieurs lectures dans une même réponse : exécutées l'une après l'autre, résultats regroupés. */
+    private void runCodeChain(final java.util.List<com.virtixstudio.kruxai.core.CodeTools.Call> l, final int i, final String acc, final ToolDone cb) {
+        if (i >= l.size()) { cb.done(acc); return; }
+        runCodeTool(l.get(i), r -> runCodeChain(l, i + 1, acc + r, cb));
+    }
+
+    /** Lance l'agent sur une demande écrite par Krux (commandes /review, /test, /ci, /plan). */
+    private void startAgent(String ask) {
+        requestSnap = null;
+        codeToolsUsed = false;
+        planView = null;
+        autoAccept = KruxCodeModes.get(this) == KruxCodeModes.AUTO;
+        if (undoAllRow != null) { log.removeView(undoAllRow); undoAllRow = null; }
+        setBusy(true);
+        agentStep(ask, "", 0);
+    }
+
+    /** Commandes « / » façon Claude Code. */
+    private void slash(String ask) {
+        String a = ask.trim();
+        String c = a.split("\\s+")[0].toLowerCase(java.util.Locale.ROOT);
+        String rest = a.substring(c.length()).trim();
+        switch (c) {
+            case "/aide":
+            case "/help":
+                line("· /mode : Demander → Auto → Plan   /plan, /auto, /demander : choisir le mode", DIM);
+                line("· /clear : nouvelle session   /annuler : annule la dernière demande   /review : relecture   /test : vérification   /ci : corrige le build GitHub", DIM);
+                return;
+            case "/mode": {
+                int m = (KruxCodeModes.get(this) + 1) % 3;
+                KruxCodeModes.set(this, m);
+                line("· Mode " + KruxCodeModes.name(m) + " : " + KruxCodeModes.hint(m), DIM);
+                return;
+            }
+            case "/plan":
+            case "/auto":
+            case "/demander": {
+                int m = c.equals("/plan") ? KruxCodeModes.PLAN : c.equals("/auto") ? KruxCodeModes.AUTO : KruxCodeModes.ASK;
+                KruxCodeModes.set(this, m);
+                line("· Mode " + KruxCodeModes.name(m) + " : " + KruxCodeModes.hint(m), DIM);
+                if (!rest.isEmpty()) startAgent(rest);
+                return;
+            }
+            case "/clear":
+                newSession(true);
+                line("· Nouvelle session : le contexte repart de zéro.", DIM);
+                return;
+            case "/annuler":
+            case "/undo":
+                if (requestSnap == null) line("· Rien à annuler pour la dernière demande.", DIM);
+                else undoRequest();
+                return;
+            case "/review":
+                startAgent("Relis les changements faits dans ce projet pendant cette session (CHERCHER, LIRE) comme un relecteur exigeant : bugs, cas oubliés, incohérences, code mort. Ne modifie rien ; donne une liste courte des problèmes, du plus grave au moins grave, avec fichier et ligne."
+                        + (rest.isEmpty() ? "" : " Concentre-toi sur : " + rest));
+                return;
+            case "/test":
+                startAgent("Vérifie ton travail : relis les fichiers modifiés, cherche les erreurs de syntaxe et les usages cassés, teste la logique JavaScript avec JS: quand c'est possible, puis corrige ce qui ne va pas et résume."
+                        + (rest.isEmpty() ? "" : " Concentre-toi sur : " + rest));
+                return;
+            case "/ci":
+                startAgent("Lance GITHUB: ci, lis les erreurs du dernier build, corrige-les dans le projet, puis résume ce que tu as corrigé.");
+                return;
+            default:
+                line("· Commande inconnue. Écris /aide pour la liste.", DIM);
+        }
+    }
 
     private String actionOf(String response) {
         String r = response == null ? "" : response.replaceAll("(?s)<REFLEXION>.*?</REFLEXION>", "").trim();
@@ -1167,7 +1236,7 @@ public class KruxCodeActivity extends AppCompatActivity {
         File pdir = projectDir();
         if (pdir != null) user = user + "\n\nPROJET OUVERT : " + pdir.getName() + ". Arborescence :\n" + projectTree(pdir);
         if (!observations.isEmpty()) user = user + "\n\nOBSERVATIONS (pages et résultats des outils) :\n" + observations;
-        ApiClient.sendRequest(KruxModel.KRUX_CODEUR_PRO, SYSTEM, user, new ApiClient.ApiCallback() {
+        ApiClient.sendRequest(com.virtixstudio.kruxai.core.AgentPrompt.model(), com.virtixstudio.kruxai.core.AgentPrompt.SYSTEM, user + "\n\n" + com.virtixstudio.kruxai.core.AgentPrompt.modeLine(KruxCodeModes.get(KruxCodeActivity.this)), new ApiClient.ApiCallback() {
             @Override
             public void onSuccess(String response, String modelBrand) {
                 runOnUiThread(() -> {
@@ -1188,11 +1257,11 @@ public class KruxCodeActivity extends AppCompatActivity {
                     }
                     final String resp = resp0;
                     com.virtixstudio.kruxai.core.CodeTools.Call cc = com.virtixstudio.kruxai.core.CodeTools.parse(resp);
-                    if (cc != null && projectDir() == null && !cc.tool.equals("GITHUB")) cc = null;
+                    if (cc != null && projectDir() == null && !cc.tool.equals("GITHUB") && !cc.tool.equals("JS")) cc = null;
                     if (cc != null) {
                         if (step >= CODE_MAX_STEPS) { line("· " + CODE_MAX_STEPS + " étapes atteintes : écris « continue » pour poursuivre.", DIM); return; }
                         setBusy(true);
-                        runCodeTool(cc, result -> { if (myRun == runId) agentStep(ask, trimObs(observations + result, CODE_OBS_CHARS), step + 1); });
+                        runCodeChain(com.virtixstudio.kruxai.core.CodeTools.batch(resp, cc), 0, "", result -> { if (myRun == runId) agentStep(ask, trimObs(observations + result, CODE_OBS_CHARS), step + 1); });
                         return;
                     }
                     if (codeToolsUsed && !(current != null && resp != null && resp.contains("<<<<<<< CHERCHER"))) { showFinal(resp); return; }
@@ -1329,7 +1398,7 @@ public class KruxCodeActivity extends AppCompatActivity {
     }
 
     private static String trimObs(String s, int max) {
-        return s.length() <= max ? s : s.substring(s.length() - max);
+        return com.virtixstudio.kruxai.core.AgentContext.fit(s, max);
     }
 
     /** Dossier racine du projet qui contient ce fichier ou dossier (null hors projets). */
@@ -1457,6 +1526,7 @@ public class KruxCodeActivity extends AppCompatActivity {
         final int myRun = runId;
         final File dir = projectDir();
         codeToolsUsed = true;
+        if (KruxCodeModes.blocks(this, c)) { line("· mode Plan : action bloquée", DIM); cb.done(KruxCodeModes.blockedResult(c)); return; }
         String lbl = c.label().replace('\n', ' ');
         line("· " + (lbl.length() > 90 ? lbl.substring(0, 90) + "…" : lbl), DIM);
         final File[] tgt = {null};
@@ -1464,7 +1534,9 @@ public class KruxCodeActivity extends AppCompatActivity {
         final Runnable go = () -> new Thread(() -> {
             String out;
             try {
-                if (c.tool.equals("GITHUB")) {
+                if (c.tool.equals("JS")) {
+                    out = new com.virtixstudio.kruxai.tools.JsTool().run(KruxCodeActivity.this, c.arg.trim().isEmpty() ? c.body : c.arg);
+                } else if (c.tool.equals("GITHUB")) {
                     out = runGithub(c, dir);
                 } else {
                     if (dir == null) throw new IOException("aucun projet ouvert");
@@ -1548,6 +1620,9 @@ public class KruxCodeActivity extends AppCompatActivity {
             case "status":
                 if (dir == null) return "ERREUR : aucun projet ouvert";
                 return g.status(dir);
+            case "ci":
+                if (dir == null) return "ERREUR : aucun projet ouvert";
+                return g.ci(dir);
             case "push":
                 if (dir == null) return "ERREUR : aucun projet ouvert";
                 return g.push(dir, rest);

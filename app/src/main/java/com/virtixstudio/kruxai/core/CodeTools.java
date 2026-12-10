@@ -39,7 +39,7 @@ public final class CodeTools {
     }
 
     private static final Pattern HEAD = Pattern.compile(
-            "(?m)^\\s*(LIRE|LISTER|CHERCHER|ECRIRE|PATCH|SUPPRIMER|TERMINAL|GITHUB)\\s*:\\s*(.*?)\\s*$");
+            "(?m)^\\s*(LIRE|LISTER|CHERCHER|ECRIRE|PATCH|SUPPRIMER|TERMINAL|GITHUB|JS)\\s*:\\s*(.*?)\\s*$");
 
     private final File project;
     private final String base;
@@ -62,11 +62,31 @@ public final class CodeTools {
         int fin = rest.indexOf("\nFIN");
         String body = fin >= 0 ? rest.substring(0, fin) : rest;
         body = body.replaceAll("^\\s*```[^\\n]*\\n", "").replaceAll("\\n?```\\s*$", "");
-        if (!(tool.equals("ECRIRE") || tool.equals("PATCH"))) body = "";
+        if (!(tool.equals("ECRIRE") || tool.equals("PATCH") || tool.equals("JS"))) body = "";
         return new Call(tool, arg, body);
     }
 
     // ------------------------------------------------------------------ aperçu et plan
+
+    /** Lectures groupées : si la première action est une lecture, toutes les lectures de la réponse (5 au plus). */
+    public static java.util.List<Call> batch(String response, Call first) {
+        java.util.List<Call> out = new java.util.ArrayList<>();
+        out.add(first);
+        if (response == null || !isRead(first.tool)) return out;
+        String r = response.replaceAll("(?s)<REFLEXION>.*?</REFLEXION>", "");
+        Matcher m = HEAD.matcher(r);
+        boolean skip = true;
+        while (m.find() && out.size() < 5) {
+            if (skip) { skip = false; continue; }
+            if (!isRead(m.group(1))) break;
+            out.add(new Call(m.group(1), m.group(2), ""));
+        }
+        return out;
+    }
+
+    public static boolean isRead(String tool) {
+        return tool.equals("LIRE") || tool.equals("LISTER") || tool.equals("CHERCHER");
+    }
 
     /** Aperçu sans rien écrire : {ancien, nouveau} pour ECRIRE ou PATCH, null si autre outil ou si l'action échouera (run donne l'erreur). */
     public String[] preview(Call c) {

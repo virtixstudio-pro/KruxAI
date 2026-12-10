@@ -325,4 +325,47 @@ public final class GithubTools {
             f.delete();
         }
     }
+
+    /** Résultat du dernier build GitHub Actions et, s'il a échoué, les étapes et erreurs signalées. */
+    public String ci(File project) throws IOException {
+        JSONObject rem = readRemote(project);
+        String repo = rem.optString("repo");
+        if (repo.isEmpty()) throw new IOException("projet non relié à un dépôt GitHub");
+        JSONArray runs = api("GET", "/repos/" + repo + "/actions/runs?per_page=1", null).optJSONArray("workflow_runs");
+        if (runs == null || runs.length() == 0) return "aucun build GitHub Actions pour " + repo;
+        JSONObject run = runs.optJSONObject(0);
+        String concl = run.optString("conclusion", "");
+        if ("null".equals(concl)) concl = "";
+        String sha = run.optString("head_sha", "");
+        StringBuilder sb = new StringBuilder("dernier build de " + repo + " : " + run.optString("name") + " : "
+                + (concl.isEmpty() ? run.optString("status") : concl)
+                + " (commit " + (sha.length() > 7 ? sha.substring(0, 7) : sha) + ", " + run.optString("display_title") + ")\n");
+        if (!"failure".equals(concl)) return sb.toString();
+        JSONArray jobs = api("GET", "/repos/" + repo + "/actions/runs/" + run.optLong("id") + "/jobs", null).optJSONArray("jobs");
+        int notes = 0;
+        for (int i = 0; jobs != null && i < jobs.length(); i++) {
+            JSONObject job = jobs.optJSONObject(i);
+            if (job == null || !"failure".equals(job.optString("conclusion"))) continue;
+            sb.append("job en échec : ").append(job.optString("name")).append('\n');
+            JSONArray steps = job.optJSONArray("steps");
+            for (int k = 0; steps != null && k < steps.length(); k++) {
+                JSONObject st = steps.optJSONObject(k);
+                if (st != null && "failure".equals(st.optString("conclusion"))) sb.append("  étape en échec : ").append(st.optString("name")).append('\n');
+            }
+            Reply r = net.send("GET", "/repos/" + repo + "/check-runs/" + job.optLong("id") + "/annotations", token, null);
+            if (r.code != 200) continue;
+            try {
+                JSONArray an = new JSONArray(r.text());
+                for (int k = 0; k < an.length() && notes < 8; k++) {
+                    JSONObject a = an.optJSONObject(k);
+                    if (a == null) continue;
+                    sb.append("  ").append(a.optString("path")).append(':').append(a.optInt("start_line")).append(' ')
+                            .append(a.optString("message").replace('\n', ' ')).append('\n');
+                    notes++;
+                }
+            } catch (Exception ignored) { }
+        }
+        if (notes == 0) sb.append("(pas de message d'erreur détaillé : ouvre l'onglet Actions du dépôt)\n");
+        return sb.toString();
+    }
 }

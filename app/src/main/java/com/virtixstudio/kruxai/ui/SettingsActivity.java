@@ -87,38 +87,38 @@ public class SettingsActivity extends AppCompatActivity {
         String email = user != null && user.getEmail() != null ? user.getEmail() : "Non connecté";
         LinearLayout account = section(root, "Compte");
         profileRow(account, email);
-        row(account, "Se déconnecter", "Retourner à l'écran de connexion", true, this::logout);
+        row(account, com.virtixstudio.kruxai.R.drawable.ic_back_arrow, "Se déconnecter", "Retourner à l'écran de connexion", true, this::logout);
 
         // ---- Apparence
         LinearLayout look = section(root, "Apparence");
-        row(look, "Couleurs et thème", "Palette, fond, boutons, bulles", false,
+        row(look, com.virtixstudio.kruxai.R.drawable.ic_palette, "Couleurs et thème", "Palette, fond, boutons, bulles", false,
             () -> KruxTheme.showEditor(this, this::recreate));
-        row(look, "Personnaliser l'app", "Fond d'écran et aperçu des bulles", false, () -> give(ACTION_CUSTOMIZE));
-        row(look, "Langue", languageName(LanguageManager.getLanguage(this)), false,
+        row(look, com.virtixstudio.kruxai.R.drawable.ic_edit, "Personnaliser l'app", "Fond d'écran et aperçu des bulles", false, () -> give(ACTION_CUSTOMIZE));
+        row(look, com.virtixstudio.kruxai.R.drawable.ic_globe, "Langue", languageName(LanguageManager.getLanguage(this)), false,
             () -> LanguageManager.showLanguageDialog(this));
-        row(look, "Voix de Krux", "Vitesse, hauteur, test direct", false, () -> VoiceSettings.show(this));
+        row(look, com.virtixstudio.kruxai.R.drawable.ic_speaker, "Voix de Krux", "Vitesse, hauteur, test direct", false, () -> VoiceSettings.show(this));
 
         // ---- Capacités
         LinearLayout caps = section(root, "Capacités");
-        row(caps, "Agent et navigateur", "Mode agent, navigateur en direct, actions par demande", false,
+        row(caps, com.virtixstudio.kruxai.R.drawable.ic_line_agent, "Agent et navigateur", "Mode agent, navigateur en direct, actions par demande", false,
             () -> startActivity(new Intent(this, CapacitesActivity.class)));
 
         // ---- Données
         LinearLayout data = section(root, "Mes données");
-        row(data, "Exporter la discussion", "Envoie la discussion en cours en texte (Markdown)", false, () -> give(ACTION_EXPORT));
-        row(data, "Stockage", "Projets et fichiers : voir la taille, libérer de l'espace", false, () -> StorageSettings.show(this));
-        row(data, "Synchronisation", com.virtixstudio.kruxai.core.CloudSync.statusLine(this) + "  ·  touche pour relancer", false, this::syncNow);
-        row(data, "Mémoire", "Ce que KRUX sait de toi : voir, modifier, supprimer", false,
+        row(data, com.virtixstudio.kruxai.R.drawable.ic_download, "Exporter la discussion", "Envoie la discussion en cours en texte (Markdown)", false, () -> give(ACTION_EXPORT));
+        row(data, com.virtixstudio.kruxai.R.drawable.ic_line_folder, "Stockage", "Projets et fichiers : voir la taille, libérer de l'espace", false, () -> StorageSettings.show(this));
+        row(data, com.virtixstudio.kruxai.R.drawable.ic_refresh, "Synchronisation", com.virtixstudio.kruxai.core.CloudSync.statusLine(this) + "  ·  touche pour relancer", false, this::syncNow);
+        row(data, com.virtixstudio.kruxai.R.drawable.ic_memory, "Mémoire", "Ce que KRUX sait de toi : voir, modifier, supprimer", false,
             () -> startActivity(new Intent(this, MemoryActivity.class)));
-        row(data, "Lecture de l'écran", "Active Krux pour lire ton écran, pas à pas", false,
+        row(data, com.virtixstudio.kruxai.R.drawable.ic_visibility, "Lecture de l'écran", "Active Krux pour lire ton écran, pas à pas", false,
             () -> startActivity(new Intent(this, ScreenAccessActivity.class)));
-        row(data, "Mes apps", "Les applications créées par KRUX et le quota de la semaine", false,
+        row(data, com.virtixstudio.kruxai.R.drawable.ic_line_apps, "Mes apps", "Les applications créées par KRUX et le quota de la semaine", false,
             () -> startActivity(new Intent(this, MyAppsActivity.class)));
 
         // ---- À propos
         LinearLayout about = section(root, "À propos");
-        row(about, "KRUX AI", "Version " + versionName() + "  ·  Virtix Studio", false, null);
-        row(about, "Générateur d'apps",
+        row(about, com.virtixstudio.kruxai.R.drawable.ic_info, "KRUX AI", "Version " + versionName() + "  ·  Virtix Studio", false, null);
+        row(about, com.virtixstudio.kruxai.R.drawable.ic_line_studio, "Générateur d'apps",
             "Android " + KruxConfig.build().targetSdk + "  ·  AGP " + KruxConfig.build().agp
                 + "  ·  config : " + KruxConfig.source(), false, null);
 
@@ -199,12 +199,19 @@ public class SettingsActivity extends AppCompatActivity {
         card.addView(r);
     }
 
-    private void row(LinearLayout card, String title, String subtitle, boolean danger, final Runnable onClick) {
+    private void row(LinearLayout card, int icon, String title, String subtitle, boolean danger, final Runnable onClick) {
         divider(card);
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(dp(16), dp(14), dp(16), dp(14));
+        android.widget.ImageView ico = new android.widget.ImageView(this);
+        ico.setImageResource(icon);
+        ico.setColorFilter(danger ? 0xFFEF4444 : text2);
+        ico.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams icoLp = new LinearLayout.LayoutParams(dp(24), dp(24));
+        icoLp.setMargins(0, 0, dp(14), 0);
+        r.addView(ico, icoLp);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
