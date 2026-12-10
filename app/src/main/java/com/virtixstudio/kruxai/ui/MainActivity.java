@@ -244,6 +244,7 @@ private final ActivityResultLauncher<String[]> filePicker =
 
         dbHelper = new KruxDatabaseHelper(this, accountId);
         memoryRepo = new com.virtixstudio.kruxai.core.MemoryRepository(dbHelper);
+        installModeChips();
         memoryRepo.setOnChange(() -> {
             if (currentUser != null) {
                 com.virtixstudio.kruxai.core.CloudSync.markMemoryReplace(this, currentUser);
@@ -948,6 +949,64 @@ private final ActivityResultLauncher<String[]> filePicker =
                         .show());
             }
         };
+    }
+
+    private int activeMode = 0; // 0 aucun, 1 web, 2 serveur
+
+    private String modeDirective() {
+        if (activeMode == 1) return "\n\nMODE DÉVELOPPEMENT WEB (actif) : livre un site ou une application web COMPLÈTE et fonctionnelle "
+                + "(HTML, CSS, JS, tous les fichiers nécessaires), responsive, sans aucun texte factice ni fonction vide. "
+                + "Chaque bouton et chaque formulaire doit réellement fonctionner. Indique comment l'ouvrir ou le tester.";
+        if (activeMode == 2) return "\n\nMODE SERVEUR (actif) : livre un serveur COMPLET et exécutable (Node.js/Express par défaut) : "
+                + "package.json, point d'entrée, routes, validation des entrées, gestion des erreurs, .env.example. "
+                + "Donne les commandes exactes pour l'installer et le lancer sous Termux, et un exemple de requête curl par route. "
+                + "Aucune route vide ni donnée inventée.";
+        return "";
+    }
+
+    private void installModeChips() {
+        try {
+            final android.view.ViewGroup composer = findViewById(R.id.composerBar);
+            if (composer == null || composer.findViewWithTag("krux_modes") != null) return;
+            final int accent = KruxTheme.get(this, "accent");
+            final int text = KruxTheme.get(this, "text");
+            android.widget.HorizontalScrollView sv = new android.widget.HorizontalScrollView(this);
+            sv.setTag("krux_modes");
+            sv.setHorizontalScrollBarEnabled(false);
+            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setPadding(0, 0, 0, dpToPx(6));
+            final String[] names = {"Développement web", "Créer une application", "Serveur"};
+            final TextView[] chips = new TextView[names.length];
+            for (int i = 0; i < names.length; i++) {
+                final int idx = i;
+                TextView c = new TextView(this);
+                c.setText(names[i]);
+                c.setTextSize(13);
+                c.setPadding(dpToPx(14), dpToPx(8), dpToPx(14), dpToPx(8));
+                android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, dpToPx(8), 0);
+                c.setLayoutParams(lp);
+                paintChip(c, false, accent, text);
+                chips[i] = c;
+                c.setOnClickListener(v -> {
+                    if (idx == 1) {
+                        startActivity(new Intent(MainActivity.this, StudioActivity.class));
+                        return;
+                    }
+                    int m = idx == 0 ? 1 : 2;
+                    activeMode = (activeMode == m) ? 0 : m;
+                    paintChip(chips[0], activeMode == 1, accent, text);
+                    paintChip(chips[2], activeMode == 2, accent, text);
+                });
+                row.addView(c);
+            }
+            sv.addView(row);
+            composer.addView(sv, 0);
+        } catch (Exception e) {
+            android.util.Log.e("KRUX_MODES", "pastilles", e);
+        }
     }
 
     private void handleMemoryCommands(String prompt) {
@@ -1935,7 +1994,7 @@ private final ActivityResultLauncher<String[]> filePicker =
                 .withUserProfile(currentUserFirstName, currentUserEmail)
                 .withBuilderQuota(quotaUsed(), weeklyQuota())
                 .withHistory(historyBuilder.toString())
-                .build();
+                .build() + modeDirective();
 
         StringBuilder promptWithContext = new StringBuilder();
 
