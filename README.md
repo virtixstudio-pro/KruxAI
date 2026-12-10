@@ -503,7 +503,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 ## A faire, note le 05/12/2026 (quota presque atteint)
 - [ ] Verifier la CI (artefact KruxAI-debug-apk) apres le push : BrowserActivity, KruxAccount, BrowserTool, VideoExport, MessageSearch, SourcesSheet
 - [ ] Tester sur telephone : @navigateur, connexion auto GitHub, NAVIGATEUR: voir, export video .webm (MediaRecorder), loupe de recherche dans la barre laterale
-- [ ] Numeros [1][2] cliquables dans le texte des reponses (ChatAdapter)
+- [x] Numeros [1][2] cliquables : deja fait (replaceCitationMarkers dans ChatAdapter, titre de la source en lien, verifie le 10/12)
 - [ ] Filtres de la recherche de messages (Chat / Krux Code / Studio)
 - [ ] Icone de loupe aux couleurs du theme (icone systeme pour linstant)
 - [ ] Brancher Krux Code sur le navigateur (BrowserState) et garde-fou TAPER sur les champs mot de passe
