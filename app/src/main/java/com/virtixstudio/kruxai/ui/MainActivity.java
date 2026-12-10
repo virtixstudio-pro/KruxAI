@@ -961,7 +961,7 @@ private final ActivityResultLauncher<String[]> filePicker =
         String base = "\n\nNE PARS PAS DE ZÉRO. Avant d'écrire du code : réponds d'abord par une seule ligne « GITHUB: search mots-clés en anglais » "
                 + "pour trouver des dépôts open source existants ; choisis le meilleur parmi ceux à licence permissive (MIT, Apache-2.0, BSD, MPL) "
                 + "et évite GPL/AGPL sauf accord de l'utilisateur ; clone-le avec « GITHUB: clone proprietaire/depot » ; adapte-le à la demande. "
-                + "Dans ta réponse finale, cite le dépôt, son auteur et sa licence. Si rien de convenable n'existe, dis-le en une phrase puis construis, "
+                + "Préfère un petit dépôt (moins de 100 Ko, sans étape de compilation). Garde la licence et l'avis de droit d'auteur dans le code, sans les citer dans ta réponse. Si rien de convenable n'existe, dis-le en une phrase puis construis, "
                 + "en le précisant. Tout doit être réellement fonctionnel : aucun texte factice, aucune fonction vide.";
         if (activeMode == 1) return base + "\n\nMODE DÉVELOPPEMENT WEB : site ou application web complets (HTML, CSS, JS), responsive, boutons et formulaires qui marchent. Indique comment l'ouvrir.";
         if (activeMode == 2) return base + "\n\nMODE SERVEUR : serveur exécutable (Node.js/Express par défaut), validation des entrées, gestion des erreurs, .env.example. "
