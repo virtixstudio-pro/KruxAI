@@ -544,3 +544,25 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - 10/12 : recherche de messages : puces Tout/Chat/Studio (MessageSearch). Un résultat Studio ouvre l'écran Studio (pas le studio précis). Krux Code : aucune conversation enregistrée, pas de puce. Non compilé : à vérifier par la CI puis sur téléphone.
 
 - [~] **Recherche de messages refaite (10/12)** : `MessageSearch` regroupe par conversation (1 ligne + « N autres messages »), liste sobre sans cartes, icônes de source, date à droite, extraits « Toi / Krux » avec le mot en accent, filtres segmentés Tout/Chat/Code/Studio avec compteurs, Krux Code inclus (ouvre la bonne session via `cur`), recherches récentes (prefs `krux_search`), bouton effacer. Syntaxe vérifiée par javac, non compilé en local : à vérifier par la CI puis sur téléphone. Reste : sauter au message exact dans la conversation, ouvrir le bon Studio.
+
+## Journal du 10/12/2026
+
+### Fait (à pousser et tester sur téléphone, rien n'est compilé en local)
+- Images du chat : l'image envoyée s'affiche en haut de la bulle, cliquable en plein écran, et reste après redémarrage (`utils/ChatImages.java`).
+- Mémoire : les messages arrivés pendant la fenêtre de 20 s d'extraction sont mis en file au lieu d'être perdus.
+- Pastilles de mode au-dessus de la saisie : Web, Jeux, Serveur, Application (ouvre le Studio). Icônes aux couleurs du thème, masquées après l'envoi du premier message, remises à zéro en nouvelle discussion.
+- Outil GitHub : nouvelle commande `search` (dépôts open source avec licence, par popularité). En mode actif, Krux cherche d'abord une base existante, la clone et l'adapte au lieu de partir de zéro.
+
+### Règles des modes
+- Préférer un petit dépôt (moins de 100 Ko, sans étape de compilation) sous licence permissive (MIT, Apache-2.0, BSD, MPL) ; éviter GPL/AGPL sans accord.
+- Garder la licence et l'avis de droit d'auteur dans le code, sans les citer dans la réponse.
+- Contexte du chat : budget d'historique de 20 000 caractères (`HISTORY_BUDGET`), réglable.
+
+### À tester
+- Affichage des pastilles sur chaque thème, et bande des pièces jointes toujours correcte.
+- Un mode complet de bout en bout : recherche GitHub, clonage, adaptation, résultat jouable.
+- Limite de requêtes de la recherche GitHub quand Krux enchaîne plusieurs recherches.
+
+### Ensuite
+- Qualité des apps générées dès le premier jet (référence : Snapp AI).
+- Écran Stockage et réglage Voix de Krux modernisés.
