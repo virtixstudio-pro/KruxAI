@@ -834,6 +834,8 @@ private final ActivityResultLauncher<String[]> filePicker =
     }
 
     private long lastMemoryExtract = 0;
+    private String pendingMemUser, pendingMemReply;
+    private boolean memRetryScheduled = false;
 
     /**
      * Après chaque échange : un petit modèle relit le message et dit ce qu'il faut retenir, mettre à jour ou retirer.
@@ -844,7 +846,22 @@ private final ActivityResultLauncher<String[]> filePicker =
             if (!com.virtixstudio.kruxai.utils.MemoryBook.worthExtracting(userMsg)) return;
             if (com.virtixstudio.kruxai.utils.MemoryExtractor.forgetTarget(userMsg) != null) return; // « oublie… » est déjà géré
             long now = System.currentTimeMillis();
-            if (now - lastMemoryExtract < 20000L) return;
+            long wait = 20000L - (now - lastMemoryExtract);
+            if (wait > 0) {
+                String acc = pendingMemUser == null ? userMsg : pendingMemUser + "\n" + userMsg;
+                pendingMemUser = acc.length() > 1500 ? acc.substring(acc.length() - 1500) : acc;
+                pendingMemReply = aiReply;
+                if (!memRetryScheduled) {
+                    memRetryScheduled = true;
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        memRetryScheduled = false;
+                        String u = pendingMemUser, r = pendingMemReply;
+                        pendingMemUser = null; pendingMemReply = null;
+                        if (u != null) extractMemoryInBackground(u, r == null ? "" : r);
+                    }, wait + 200L);
+                }
+                return;
+            }
             lastMemoryExtract = now;
             final String sys = com.virtixstudio.kruxai.utils.MemoryBook.extractionSystemPrompt();
             final String usr = com.virtixstudio.kruxai.utils.MemoryBook.extractionUserPrompt(memoryRepo.all(), userMsg, aiReply);
