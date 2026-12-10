@@ -538,3 +538,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - 10/12 : réseau sortant de Krux (FetchTool) : case activer/couper et liste de domaines autorisés (sous-domaines inclus, * = tous), réglage dans Outils > Lire une page > Réseau ; refus avec raison. Remplace la confirmation par adresse. Non compilé : à vérifier par la CI puis sur téléphone.
 
 - 10/12 : FETCH actif par défaut (ToolPrefs.defaultOn) et consigne renforcée : Krux sait que l'outil existe et s'en sert dès qu'une adresse est donnée. Désactivable dans Outils. Non compilé : à vérifier par la CI puis sur téléphone.
+
+- 10/12 : réglage Réseau déplacé dans Paramètres > Capacités (interrupteur réseau sortant + domaines autorisés, FetchTool.netOn/netDomains). Le bouton Réseau de l'écran Outils écrit les mêmes réglages. Non compilé : à vérifier par la CI puis sur téléphone.

@@ -34,6 +34,10 @@ public final class FetchTool extends Tool {
 
     private static boolean enabled(Context c) { return c.getSharedPreferences(PREFS, 0).getBoolean("on", true); }
     private static String domains(Context c) { return c.getSharedPreferences(PREFS, 0).getString("domains", DEF); }
+    public static boolean netOn(Context c) { return enabled(c); }
+    public static String netDomains(Context c) { return domains(c); }
+    public static void setNetOn(Context c, boolean on) { c.getSharedPreferences(PREFS, 0).edit().putBoolean("on", on).apply(); }
+    public static void setNetDomains(Context c, String d) { c.getSharedPreferences(PREFS, 0).edit().putString("domains", d.trim()).apply(); }
 
     /** Null si le domaine est autorisé, sinon la raison du refus. */
     private static String deny(Context c, String host) {

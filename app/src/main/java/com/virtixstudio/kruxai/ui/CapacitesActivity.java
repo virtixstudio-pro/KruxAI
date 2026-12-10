@@ -36,6 +36,34 @@ public class CapacitesActivity extends Activity {
         root.addView(g2);
         root.addView(s.note("Plus d'actions : l'agent va plus loin, mais consomme plus de quota."));
 
+        root.addView(s.section("Réseau"));
+        LinearLayout g3 = s.group();
+        final Switch net = new Switch(this);
+        net.setChecked(com.virtixstudio.kruxai.tools.FetchTool.netOn(this));
+        net.setOnCheckedChangeListener((v, on) -> com.virtixstudio.kruxai.tools.FetchTool.setNetOn(this, on));
+        LinearLayout nrow = s.row(R.drawable.ic_line_globe, "Réseau sortant",
+                "Krux peut lire des pages web et des API (outil Lire une page).", net);
+        nrow.setOnClickListener(v -> net.toggle());
+        s.add(g3, nrow);
+        LinearLayout dbox = new LinearLayout(this);
+        dbox.setPadding(s.px(12), s.px(12), s.px(12), s.px(12));
+        final android.widget.EditText dom = new android.widget.EditText(this);
+        dom.setText(com.virtixstudio.kruxai.tools.FetchTool.netDomains(this));
+        dom.setHint("Domaines autorisés, ou * pour tous");
+        dom.setMinLines(3);
+        dom.setGravity(android.view.Gravity.TOP);
+        dom.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence x, int y, int z, int w) { }
+            @Override public void onTextChanged(CharSequence x, int y, int z, int w) { }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                com.virtixstudio.kruxai.tools.FetchTool.setNetDomains(CapacitesActivity.this, e.toString());
+            }
+        });
+        dbox.addView(dom, new LinearLayout.LayoutParams(-1, -2));
+        g3.addView(dbox);
+        root.addView(g3);
+        root.addView(s.note("Un domaine par ligne ou séparés par des virgules, sous-domaines inclus. Tout le reste est refusé."));
+
         root.addView(s.section("Connexion aux sites"));
         root.addView(s.note("L'agent ne tape jamais de mot de passe. Ouvre le site dans le navigateur de Krux, "
                 + "connecte-toi toi-même, puis demande à l'agent de continuer."));
