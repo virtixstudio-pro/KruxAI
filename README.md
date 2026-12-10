@@ -534,3 +534,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - 10/12 : outil FETCH (FetchTool) : Krux lit une page web ou une API publique (http/https, adresses locales refusées, 6000 caractères). À activer dans l'écran Outils si besoin. Non compilé : à vérifier par la CI puis sur téléphone.
 
 - 10/12 : FETCH lit sans demander seulement les adresses vues dans la conversation (message, recherche) ; les autres demandent confirmation (FetchTool.remember, hook dans MainActivity). Non compilé : à vérifier par la CI puis sur téléphone.
+
+- 10/12 : réseau sortant de Krux (FetchTool) : case activer/couper et liste de domaines autorisés (sous-domaines inclus, * = tous), réglage dans Outils > Lire une page > Réseau ; refus avec raison. Remplace la confirmation par adresse. Non compilé : à vérifier par la CI puis sur téléphone.

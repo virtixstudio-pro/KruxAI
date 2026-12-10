@@ -2209,7 +2209,6 @@ private final ActivityResultLauncher<String[]> filePicker =
                     final boolean gh = !tl.isEmpty();
                     final String fullSystem = systemPrompt + guidance + com.virtixstudio.kruxai.tools.ToolRouter.prompt(tl);
                     final String fullUser = promptWithContext.toString();
-                    com.virtixstudio.kruxai.tools.FetchTool.remember(fullUser);
                     // Demande de fond (consignes non vides) : la réponse est relue avant d'être livrée.
                     final ApiClient.ApiCallback target0 = guidance.isEmpty()
                             ? kruxCallback
