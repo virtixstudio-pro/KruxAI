@@ -214,9 +214,10 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             UserViewHolder userHolder = (UserViewHolder) holder;
 
-            userHolder.tvMessage.setText(
-                    message.getText() == null ? "" : message.getText()
-            );
+            String rawText = message.getText();
+            String shownText = com.virtixstudio.kruxai.utils.ChatImages.strip(rawText);
+            userHolder.tvMessage.setText(shownText == null ? "" : shownText);
+            bindUserImages(userHolder, com.virtixstudio.kruxai.utils.ChatImages.ids(rawText));
             userHolder.tvMessage.setTextColor(userTextColor);
             userHolder.tvMessage.setTextSize(messageTextSize);
             userHolder.tvMessage.setTypeface(Typeface.create(messageFont, Typeface.NORMAL));
@@ -1646,12 +1647,56 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return messageList.size();
     }
 
+    private void bindUserImages(UserViewHolder h, List<String> ids) {
+        final Context ctx = h.itemView.getContext();
+        h.imgRow.removeAllViews();
+        if (ids.isEmpty()) { h.imgRow.setVisibility(View.GONE); return; }
+        h.imgRow.setVisibility(View.VISIBLE);
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int size = (int) ((ids.size() == 1 ? 200 : 110) * d);
+        for (String id : ids) {
+            final java.io.File f = new java.io.File(com.virtixstudio.kruxai.utils.ChatImages.dir(ctx), id);
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = 2;
+            android.graphics.Bitmap bmp = f.exists() ? android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o) : null;
+            if (bmp == null) continue;
+            ImageView iv = new ImageView(ctx);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins((int) (3 * d), 0, 0, 0);
+            iv.setLayoutParams(lp);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setImageBitmap(bmp);
+            iv.setClipToOutline(true);
+            android.graphics.drawable.GradientDrawable clip = new android.graphics.drawable.GradientDrawable();
+            clip.setCornerRadius(bubbleRadius);
+            iv.setBackground(clip);
+            iv.setContentDescription("Image envoyée");
+            iv.setOnClickListener(v -> showFullImage(ctx, f));
+            h.imgRow.addView(iv);
+        }
+    }
+
+    private void showFullImage(Context ctx, java.io.File f) {
+        android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+        if (bmp == null) return;
+        android.app.Dialog dlg = new android.app.Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        ImageView iv = new ImageView(ctx);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setImageBitmap(bmp);
+        iv.setBackgroundColor(0xFF000000);
+        iv.setOnClickListener(v -> dlg.dismiss());
+        dlg.setContentView(iv);
+        dlg.show();
+    }
+
     static class UserViewHolder
             extends RecyclerView.ViewHolder {
 
         TextView tvMessage;
+        LinearLayout imgRow;
         UserViewHolder(@NonNull View itemView) {
             super(itemView);
+            imgRow = itemView.findViewById(R.id.imgRow);
 
             tvMessage = itemView.findViewById(R.id.tvMessage);
         }

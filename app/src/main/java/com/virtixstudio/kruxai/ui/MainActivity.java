@@ -1372,7 +1372,7 @@ private final ActivityResultLauncher<String[]> filePicker =
             return;
         }
 
-        String text = message.getText();
+        String text = com.virtixstudio.kruxai.utils.ChatImages.strip(message.getText());
 
         if (text == null) {
             text = "";
@@ -1388,7 +1388,7 @@ private final ActivityResultLauncher<String[]> filePicker =
             return;
         }
 
-        String text = message.getText();
+        String text = com.virtixstudio.kruxai.utils.ChatImages.strip(message.getText());
 
         if (text == null || text.isEmpty()) {
             return;
@@ -1671,7 +1671,8 @@ private final ActivityResultLauncher<String[]> filePicker =
             refreshAttachmentStrip();
             refreshSendIcon();
         }
-        ChatMessage userMessage = new ChatMessage((withPhoto ? (photoCount > 1 ? photoCount + " photos jointes\n" : "Photo jointe\n") : "") + prompt, true);
+        String imgMarker = withPhoto ? com.virtixstudio.kruxai.utils.ChatImages.save(this, pendingRequestImages) : "";
+        ChatMessage userMessage = new ChatMessage(imgMarker + prompt, true);
         saveMessageToDatabase(userMessage);
         handleMemoryCommands(prompt);
         updateWelcomePanel();
@@ -1836,7 +1837,7 @@ private final ActivityResultLauncher<String[]> filePicker =
             messageList.subList(idx + 1, messageList.size()).clear();
             chatAdapter.notifyItemRangeRemoved(idx + 1, count);
         }
-        executeAiQuery(message.getText(), "", new ArrayList<>(), "", "");
+        executeAiQuery(com.virtixstudio.kruxai.utils.ChatImages.strip(message.getText()), "", new ArrayList<>(), "", "");
     }
 
     /** Budget (caractères, environ 5000 jetons) de l'historique du chat envoyé à Krux. */
@@ -1877,7 +1878,7 @@ private final ActivityResultLauncher<String[]> filePicker =
         int histUsed = 0;
         for (int i = messageList.size() - 2; i >= 0; i--) {
             ChatMessage msg = messageList.get(i);
-            String t = msg.getText() == null ? "" : msg.getText();
+            String t = msg.getText() == null ? "" : com.virtixstudio.kruxai.utils.ChatImages.strip(msg.getText());
             int cap = (messageList.size() - 2 - i) < 2 ? 4000 : 1200;
             if (t.length() > cap) t = t.substring(0, cap) + "…";
             String line = (msg.isUser() ? "Utilisateur: " : "Krux AI: ") + t + "\n";
