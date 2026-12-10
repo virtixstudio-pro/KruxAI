@@ -20,7 +20,8 @@ public final class ToolRegistry {
             new ScreenTool("files", "Fichiers", R.drawable.ic_line_folder,
                     "Les fichiers de travail que Krux peut lire et modifier.", FilesActivity.class, null),
             new BrowserTool(),
-            new FacebookTool()));
+            new FacebookTool(),
+            new JsTool()));
 
     public static List<Tool> all() { return ALL; }
 

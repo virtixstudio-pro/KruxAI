@@ -509,3 +509,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - [ ] Brancher Krux Code sur le navigateur (BrowserState) et garde-fou TAPER sur les champs mot de passe
 - [ ] Mode reflexion dans Capacites (bloc METHODE dans SystemPromptBuilder, modele plus fort pour les demandes complexes)
 - [ ] Route /lite du Worker (niveau 2 eco data)
+
+- [~] **Interpreteur JavaScript (10/12)** : outil `JsTool` (id `js`, appel `JS:`), WebView invisible sans reseau (0 Mo ajoute), console.log + derniere valeur, await accepte, 8 s max, sortie coupee a 4000 car. `ToolRouter.blockArg` : un appel d outil peut maintenant etre suivi d un bloc ``` sur plusieurs lignes. Non compile en local : a verifier par la CI puis sur telephone (@JavaScript puis « calcule 2**64 »). Reste : bouton Executer sur les blocs de code JS du chat.

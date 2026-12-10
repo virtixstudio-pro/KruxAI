@@ -51,12 +51,14 @@ public final class ToolRouter {
         Found(Tool t, String a) { tool = t; arg = a; }
     }
 
+    static String blockArg(String r, Matcher m) { String a = m.group(2).trim(); if (!a.startsWith("```")) return a; int e = r.indexOf("```", m.end()); return (e < 0 ? r.substring(m.end()) : r.substring(m.end(), e)).trim(); }
+
     static Found find(String response, List<Tool> tools) {
         if (response == null) return null;
         String r = response.replaceAll("(?s)<REFLEXION>.*?</REFLEXION>", "");
         Matcher m = CALL.matcher(r);
         while (m.find()) {
-            for (Tool t : tools) if (m.group(1).equals(t.call())) return new Found(t, m.group(2).trim());
+            for (Tool t : tools) if (m.group(1).equals(t.call())) return new Found(t, blockArg(r, m));
         }
         return null;
     }
