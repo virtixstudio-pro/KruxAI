@@ -762,6 +762,7 @@ public class ApiClient {
                 );
 
         StringBuilder response = new StringBuilder();
+        boolean ownThink = false;
         String line;
 
         while ((line = reader.readLine()) != null) {
@@ -785,7 +786,18 @@ public class ApiClient {
                 continue;
             }
 
+            String rf = delta.optString("reasoning_content", "");
+            if (rf.isEmpty() || "null".equals(rf)) rf = delta.optString("reasoning", "");
+            if ("null".equals(rf)) rf = "";
+            if (!rf.isEmpty()) {
+                if (!ownThink) { response.append("<REFLEXION>"); ownThink = true; }
+                response.append(rf);
+                if (callback != null) callback.onPartialResponse(response.toString(), modelBrand);
+            }
             String fragment = delta.optString("content", "");
+            if ("null".equals(fragment)) fragment = "";
+            if (!fragment.isEmpty() && ownThink) { response.append("</REFLEXION>
+"); ownThink = false; }
             if (!fragment.isEmpty()) {
                 response.append(fragment);
                 if (callback != null) {
@@ -794,6 +806,7 @@ public class ApiClient {
             }
         }
 
+        if (ownThink) response.append("</REFLEXION>");
         reader.close();
         conn.disconnect();
         if (!QUIET.get()) activeConnection = null;

@@ -571,3 +571,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - Fournisseur ORCA ajoute (ApiClient, build.gradle, build.yml, worker/ai-proxy) ; secret GitHub ORCA_API_KEY cree.
 - Modele KRUX Taila 5 (DeepSeek V4.1 Flash 1214 via Orca, contexte 1M) en tete de liste, positionne fort en raisonnement.
 - Correctif : ajout Orca etait en double (ne compilait pas), remis a un seul exemplaire.
+
+- Reflexion native (reasoning/reasoning_content) encadree par <REFLEXION> et refermee au debut de la reponse (ApiClient, flux OpenAI-style).
