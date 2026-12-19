@@ -697,7 +697,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rp.setMargins(4, 0, 4, 8);
-        container.addView(row, rp);
+        // aucun bouton sous le visuel
     }
 
     private void addVisualPending(LinearLayout container) {

@@ -573,3 +573,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - Correctif : ajout Orca etait en double (ne compilait pas), remis a un seul exemplaire.
 
 - Reflexion native (reasoning/reasoning_content) encadree par <REFLEXION> et refermee au debut de la reponse (ApiClient, flux OpenAI-style).
+
+- Graphiques/visuels : plus de rangee « Copier le code / Plein ecran » sous le visuel (ChatAdapter.addVisual).
