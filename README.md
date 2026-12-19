@@ -570,3 +570,7 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 ## 19/12/2026 - Orca Router
 - Fournisseur ORCA ajoute (ApiClient, build.gradle, build.yml, worker/ai-proxy) ; secret GitHub ORCA_API_KEY cree.
 - Modele KRUX Taila 5 (DeepSeek via Orca) ajoute en tete de liste, positionne fort en raisonnement.
+
+## 19/12/2026 - Orca Router
+- Fournisseur ORCA ajoute (ApiClient, build.gradle, build.yml, worker/ai-proxy) ; secret GitHub ORCA_API_KEY cree.
+- Modele KRUX Taila 5 (DeepSeek V4.1 Flash 1214 via Orca) en tete de liste, positionne fort en raisonnement.

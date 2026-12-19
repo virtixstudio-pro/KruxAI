@@ -150,6 +150,7 @@ public class ApiClient {
             case "GROQ": k = BuildConfig.GROQ_API_KEY; break;
             case "CEREBRAS": k = BuildConfig.CEREBRAS_API_KEY; break;
             case "ORCA": k = BuildConfig.ORCA_API_KEY; break;
+            case "ORCA": k = BuildConfig.ORCA_API_KEY; break;
             case "MISTRAL": k = BuildConfig.MISTRAL_API_KEY; break;
             case "HUGGINGFACE": k = BuildConfig.HF_API_KEY; break;
             case "GEMINI": k = BuildConfig.GEMINI_API_KEY; break;
@@ -605,6 +606,17 @@ public class ApiClient {
                 return callOpenAIStyle(
                         proxy ? com.virtixstudio.kruxai.core.AiProxy.url("orca/chat")
                                 : "",
+                        proxy ? token : BuildConfig.ORCA_API_KEY,
+                        model.getModelId(),
+                        systemPrompt,
+                        userMessage,
+                        callback,
+                        model.getDisplayName()
+                );
+            case "ORCA":
+                return callOpenAIStyle(
+                        proxy ? com.virtixstudio.kruxai.core.AiProxy.url("orca/chat")
+                                : "https://api.orcarouter.ai/v1/chat/completions",
                         proxy ? token : BuildConfig.ORCA_API_KEY,
                         model.getModelId(),
                         systemPrompt,
