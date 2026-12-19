@@ -88,9 +88,9 @@ public enum KruxModel {
     ORCA_TAILA(
             "KRUX Taila 5",
             "KRUX Taila 5",
-            "deepseek/deepseek-v4.1-flash-1214",
+            "deepseek-v4.1-flash",
             "ORCA",
-            1048576,
+            200000,
             ModelSize.GRAND
     ),
     MISTRAL_MEDIUM(

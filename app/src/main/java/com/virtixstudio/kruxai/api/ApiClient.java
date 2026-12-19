@@ -604,7 +604,7 @@ public class ApiClient {
             case "ORCA":
                 return callOpenAIStyle(
                         proxy ? com.virtixstudio.kruxai.core.AiProxy.url("orca/chat")
-                                : "https://api.orcarouter.ai/v1/chat/completions",
+                                : "https://api.aethercomputee.com/v1/chat/completions",
                         proxy ? token : BuildConfig.ORCA_API_KEY,
                         model.getModelId(),
                         systemPrompt,
