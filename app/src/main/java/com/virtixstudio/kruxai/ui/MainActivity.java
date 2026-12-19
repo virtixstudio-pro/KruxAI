@@ -498,7 +498,7 @@ private final ActivityResultLauncher<String[]> filePicker =
         scroll.addView(list);
         container.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
 
-        final KruxModel[] featured = { KruxModel.MISTRAL_MEDIUM, KruxModel.GEMINI_36_FLASH, KruxModel.HF_QWEN_CODER_32B };
+        final KruxModel[] featured = { KruxModel.ORCA_TAILA, KruxModel.MISTRAL_MEDIUM, KruxModel.GEMINI_36_FLASH, KruxModel.HF_QWEN_CODER_32B };
         final java.util.List<KruxModel> featuredList = java.util.Arrays.asList(featured);
         final LinearLayout extra = new LinearLayout(this);
         extra.setOrientation(LinearLayout.VERTICAL);

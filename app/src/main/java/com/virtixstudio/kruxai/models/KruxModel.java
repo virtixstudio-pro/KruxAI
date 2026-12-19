@@ -85,6 +85,14 @@ public enum KruxModel {
             ModelSize.GRAND
     ),
 
+    ORCA_TAILA(
+            "KRUX Taila 5",
+            "KRUX Taila 5",
+            "",
+            "ORCA",
+            131072,
+            ModelSize.GRAND
+    ),
     MISTRAL_MEDIUM(
             "KRUX Max",
             "KRUX Max",

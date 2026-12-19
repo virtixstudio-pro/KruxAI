@@ -7,6 +7,7 @@ const MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:\/-]{0,99}$/;
 
 const OPENAI_STYLE = {
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", secret: "GROQ_API_KEY" },
+  orca: { url: "", secret: "ORCA_API_KEY" },
   cerebras: { url: "https://api.cerebras.ai/v1/chat/completions", secret: "CEREBRAS_API_KEY" },
   mistral: { url: "https://api.mistral.ai/v1/chat/completions", secret: "MISTRAL_API_KEY" },
 };

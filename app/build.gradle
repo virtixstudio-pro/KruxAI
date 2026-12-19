@@ -71,6 +71,7 @@ android {
         )
 
         buildConfigField "String", "GROQ_API_KEY", "\"${groqKey}\""
+        buildConfigField "String", "ORCA_API_KEY", "\"${System.getenv('ORCA_API_KEY') ?: ''}\""
         buildConfigField "String", "CEREBRAS_API_KEY", "\"${cerebrasKey}\""
         buildConfigField "String", "MISTRAL_API_KEY", "\"${mistralKey}\""
         buildConfigField "String", "HF_API_KEY", "\"${hfKey}\""
