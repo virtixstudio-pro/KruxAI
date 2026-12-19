@@ -796,8 +796,7 @@ public class ApiClient {
             }
             String fragment = delta.optString("content", "");
             if ("null".equals(fragment)) fragment = "";
-            if (!fragment.isEmpty() && ownThink) { response.append("</REFLEXION>
-"); ownThink = false; }
+            if (!fragment.isEmpty() && ownThink) { response.append("</REFLEXION>\n"); ownThink = false; }
             if (!fragment.isEmpty()) {
                 response.append(fragment);
                 if (callback != null) {

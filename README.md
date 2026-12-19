@@ -577,3 +577,5 @@ Voix et test, ton sarcastique et son exception, demande « style WhatsApp », st
 - Graphiques/visuels : plus de rangee « Copier le code / Plein ecran » sous le visuel (ChatAdapter.addVisual).
 
 - Taila bascule sur AetherComputee (gratuit, 5 req/min, quota 5M/jour a reclamer) : URL api.aethercomputee.com, modele deepseek-v4.1-flash, contexte 200k. Le secret garde le nom ORCA_API_KEY.
+
+- Correctif de compilation ApiClient : saut de ligne parasite dans la chaine REFLEXION.
